@@ -165,6 +165,7 @@
                         <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                           <Color blue="32" green="32" red="32" type="rgb"/>
                         </Property>
+                        <Property name="horizontalAlignment" type="int" value="0"/>
                         <Property name="toolTipText" type="java.lang.String" value="Silahkan masukkan password"/>
                         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                           <Font name="Tahoma" size="18" style="1"/>
@@ -10334,7 +10335,7 @@
                         </Property>
                         <Property name="horizontalAlignment" type="int" value="2"/>
                         <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-                          <Image iconType="3" name="/picture/logo-rsk150.png"/>
+                          <Image iconType="3" name="/picture/logors.png"/>
                         </Property>
                         <Property name="text" type="java.lang.String" value="Khanza HMS+, Hospital Management System"/>
                         <Property name="horizontalTextPosition" type="int" value="4"/>
