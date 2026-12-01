@@ -14,16 +14,17 @@ import fungsi.sekuel;
 import fungsi.validasi;
 import fungsi.akses;
 import java.awt.Cursor;
+import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileWriter;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.HashMap;
-import java.util.Map;
 import javax.swing.JOptionPane;
 import javax.swing.JTable;
 import javax.swing.event.DocumentEvent;
@@ -39,19 +40,20 @@ public class DlgSirkulasiBarangLPLPO extends javax.swing.JDialog {
     private DlgCariBangsal bangsal = new DlgCariBangsal(null, false); 
     private double jumlahjual=0,jumlahbeli=0,jumlahpesan=0,jumlahpiutang=0,jumlahutd=0,jumlahkeluar=0,jumlahmutasikeluar=0,
                    jumlahmutasimasuk=0,jumlahretbeli=0,jumlahretjual=0,jumlahretpiut=0,jumlahpasin=0,jumlahrespulang=0,
-                   jumlahhibah=0,stok=0,stokawal=0,stokakhir=0,totaljual=0,totalbeli=0,totalpesan=0,totalpiutang=0,
+                   jumlahhibah=0,stokawal=0,stokakhir=0,totaljual=0,totalbeli=0,totalpesan=0,totalpiutang=0,
                    totalutd=0,totalkeluar=0,totalmutasikeluar=0,totalmutasimasuk=0,totalretbeli=0,totalretjual=0,
-                   totalretpiut=0,totalpasin=0,totalrespulang=0,totalhibah=0,totalstok=0,totalstokawal=0,totalstokakhir=0,
+                   totalretpiut=0,totalpasin=0,totalrespulang=0,totalhibah=0,totalstokawal=0,totalstokakhir=0,
                    ttltotaljual=0,ttltotalbeli=0,ttltotalpesan=0,ttltotalpiutang=0,ttltotalutd=0,ttltotalkeluar=0,ttltotalmutasikeluar=0,
                    ttltotalmutasimasuk=0,ttltotalretbeli=0,ttltotalretjual=0,ttltotalretpiut=0,ttltotalpasin=0,ttltotalrespulang=0,
-                   ttltotalhibah=0,ttltotalstok=0,ttltotalstokawal=0,ttltotalstokakhir=0,rowstokawal=0,harga=0;
+                   ttltotalhibah=0,ttltotalstokawal=0,ttltotalstokakhir=0,harga=0;
     private DlgCariJenis jenis = new DlgCariJenis(null, false);
     private DlgCariKategori kategori = new DlgCariKategori(null, false);
     private DlgCariGolongan golongan = new DlgCariGolongan(null, false);
-    private PreparedStatement ps,ps2;
-    private ResultSet rs,rs2;
-    private String lokasi="",tglopname="";
-    private String qrystok="",aktifkanbatch="no",hppfarmasi="";
+    private PreparedStatement ps,ps2,ps3;
+    private ResultSet rs,rs2,rs3;
+    private String tglopname="",hppfarmasi="",pilihan="",tarifdasar="tidak",tampilmin="tidak";
+    private StringBuilder htmlContent;
+    private int i=0;
 
     /** 
      * @param parent
@@ -61,7 +63,12 @@ public class DlgSirkulasiBarangLPLPO extends javax.swing.JDialog {
         initComponents();
 
         tabMode=new DefaultTableModel(null,new Object[]{
-              "Kode Barang","Nama Barang","Satuan","Kategori","Harga Satuan","Stok Awal","Masuk","Keluar","Akhir","Total Harga"
+//              "Kode Barang","No.Batch","No.Faktur","Nama Barang","Satuan","Tgl.Awal","Stok Awal","Stok Awal(Rp)","Pengadaan","Pengadaan(Rp)",
+//              "Penerimaan","Penerimaan(Rp)","Penjualan","Penjualan(Rp)","Ke Pasien","Ke Pasien(Rp)","Piutang Jual","Piutang Jual(Rp)",
+//              "Retur Beli","Retur Beli(Rp)","Retur Jual","Retur Jual(Rp)","Retur Piutang","Retur Piutang(Rp)",
+//              "Pengambilan UTD","Pengambilan UTD(Rp)","Stok Keluar Medis","Stok Keluar Medis(Rp)","Resep Pulang","Resep Pulang(Rp)",
+//              "Mutasi Masuk","Mutasi Masuk(Rp)","Mutasi Keluar","Mutasi Keluar(Rp)","Hibah","Hibah(Rp)","Stok Akhir","Stok Akhir(Rp)"
+                "Kode Barang","No. Batch","No. Faktur","Nama Barang","Satuan","Tanggal Awal","Stok Awal","Masuk","Keluar","Akhir","Total Harga"
             }){
               @Override public boolean isCellEditable(int rowIndex, int colIndex){return false;}
         };
@@ -70,28 +77,110 @@ public class DlgSirkulasiBarangLPLPO extends javax.swing.JDialog {
         tbDokter.setPreferredScrollableViewportSize(new Dimension(800,800));
         tbDokter.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
 
-        for (int i = 0; i < 10; i++) {
+//        for (i = 0; i < 38; i++) {
+//            TableColumn column = tbDokter.getColumnModel().getColumn(i);
+//            if(i==0){
+//                column.setPreferredWidth(100);
+//            }else if(i==1){
+//                column.setPreferredWidth(80);
+//            }else if(i==2){
+//                column.setPreferredWidth(110);
+//            }else if(i==3){
+//                column.setPreferredWidth(200);
+//            }else if(i==4){
+//                column.setPreferredWidth(60);
+//            }else if(i==5){
+//                column.setPreferredWidth(110);
+//            }else if(i==6){
+//                column.setPreferredWidth(70);
+//            }else if(i==7){
+//                column.setPreferredWidth(100);
+//            }else if(i==8){
+//                column.setPreferredWidth(70);
+//            }else if(i==9){
+//                column.setPreferredWidth(100);
+//            }else if(i==10){
+//                column.setPreferredWidth(70);
+//            }else if(i==11){
+//                column.setPreferredWidth(100);
+//            }else if(i==12){
+//                column.setPreferredWidth(70);
+//            }else if(i==13){
+//                column.setPreferredWidth(100);
+//            }else if(i==14){
+//                column.setPreferredWidth(70);
+//            }else if(i==15){
+//                column.setPreferredWidth(100);
+//            }else if(i==16){
+//                column.setPreferredWidth(70);
+//            }else if(i==17){
+//                column.setPreferredWidth(100);
+//            }else if(i==18){
+//                column.setPreferredWidth(70);
+//            }else if(i==19){
+//                column.setPreferredWidth(100);
+//            }else if(i==20){
+//                column.setPreferredWidth(70);
+//            }else if(i==21){
+//                column.setPreferredWidth(100);
+//            }else if(i==22){
+//                column.setPreferredWidth(70);
+//            }else if(i==23){
+//                column.setPreferredWidth(100);
+//            }else if(i==24){
+//                column.setPreferredWidth(70);
+//            }else if(i==25){
+//                column.setPreferredWidth(100);
+//            }else if(i==26){
+//                column.setPreferredWidth(70);
+//            }else if(i==27){
+//                column.setPreferredWidth(100);
+//            }else if(i==28){
+//                column.setPreferredWidth(70);
+//            }else if(i==29){
+//                column.setPreferredWidth(100);
+//            }else if(i==30){
+//                column.setPreferredWidth(70);
+//            }else if(i==31){
+//                column.setPreferredWidth(100);
+//            }else if(i==32){
+//                column.setPreferredWidth(70);
+//            }else if(i==33){
+//                column.setPreferredWidth(100);
+//            }else if(i==34){
+//                column.setPreferredWidth(70);
+//            }else if(i==35){
+//                column.setPreferredWidth(100);
+//            }else if(i==36){
+//                column.setPreferredWidth(70);
+//            }else if(i==37){
+//                column.setPreferredWidth(100);
+//            }
+//        }
+        for (int i = 0; i < 11; i++) {
             TableColumn column = tbDokter.getColumnModel().getColumn(i);
             if(i==0){
                 column.setPreferredWidth(100);
             }else if(i==1){
-                column.setPreferredWidth(200);
+                column.setPreferredWidth(100);
             }else if(i==2){
-                column.setPreferredWidth(60);
+                column.setPreferredWidth(100);
             }else if(i==3){
-                column.setPreferredWidth(67);
+                column.setPreferredWidth(267);
             }else if(i==4){
-                column.setPreferredWidth(70);
+                column.setPreferredWidth(100);
             }else if(i==5){
                 column.setPreferredWidth(100);
             }else if(i==6){
-                column.setPreferredWidth(70);
+                column.setPreferredWidth(100);
             }else if(i==7){
                 column.setPreferredWidth(100);
             }else if(i==8){
                 column.setPreferredWidth(70);
-            }else if(i==8){
+            }else if(i==9){
                 column.setPreferredWidth(70);
+            }else if(i==10){
+                column.setPreferredWidth(100);
             }
         }
         tbDokter.setDefaultRenderer(Object.class, new WarnaTable());         
@@ -102,19 +191,19 @@ public class DlgSirkulasiBarangLPLPO extends javax.swing.JDialog {
                 @Override
                 public void insertUpdate(DocumentEvent e) {
                     if(TCari.getText().length()>2){
-//                        prosesCari();
+                        prosesCari();
                     }
                 }
                 @Override
                 public void removeUpdate(DocumentEvent e) {
                     if(TCari.getText().length()>2){
-//                        prosesCari();
+                        prosesCari();
                     }
                 }
                 @Override
                 public void changedUpdate(DocumentEvent e) {
                     if(TCari.getText().length()>2){
-//                        prosesCari();
+                        prosesCari();
                     }
                 }
             });
@@ -130,10 +219,8 @@ public class DlgSirkulasiBarangLPLPO extends javax.swing.JDialog {
             @Override
             public void windowClosed(WindowEvent e) {
                 if (bangsal.getTable().getSelectedRow() != -1) {
-                    lokasi=bangsal.getTable().getValueAt(bangsal.getTable().getSelectedRow(),1).toString();
+                    KdGudang.setText(bangsal.getTable().getValueAt(bangsal.getTable().getSelectedRow(),0).toString());
                     NmGudang.setText(bangsal.getTable().getValueAt(bangsal.getTable().getSelectedRow(),1).toString());
-                    kdGudang.setText(bangsal.getTable().getValueAt(bangsal.getTable().getSelectedRow(),0).toString());
-//                    prosesCari2(bangsal.getTable().getValueAt(bangsal.getTable().getSelectedRow(), 0).toString());
                 }
             }
 
@@ -188,12 +275,10 @@ public class DlgSirkulasiBarangLPLPO extends javax.swing.JDialog {
         
         golongan.addWindowListener(new WindowListener() {
             @Override
-            public void windowOpened(WindowEvent e) {
-            }
+            public void windowOpened(WindowEvent e) {}
 
             @Override
-            public void windowClosing(WindowEvent e) {
-            }
+            public void windowClosing(WindowEvent e) {}
 
             @Override
             public void windowClosed(WindowEvent e) {
@@ -205,12 +290,10 @@ public class DlgSirkulasiBarangLPLPO extends javax.swing.JDialog {
             }
 
             @Override
-            public void windowIconified(WindowEvent e) {
-            }
+            public void windowIconified(WindowEvent e) {}
 
             @Override
-            public void windowDeiconified(WindowEvent e) {
-            }
+            public void windowDeiconified(WindowEvent e) {}
 
             @Override
             public void windowActivated(WindowEvent e) {
@@ -218,8 +301,7 @@ public class DlgSirkulasiBarangLPLPO extends javax.swing.JDialog {
             }
 
             @Override
-            public void windowDeactivated(WindowEvent e) {
-            }
+            public void windowDeactivated(WindowEvent e) {}
         });
         
         kategori.addWindowListener(new WindowListener() {
@@ -258,12 +340,6 @@ public class DlgSirkulasiBarangLPLPO extends javax.swing.JDialog {
         });
         
         try {
-            aktifkanbatch = koneksiDB.AKTIFKANBATCHOBAT();
-        } catch (Exception e) {
-            aktifkanbatch = "no";
-        }
-        
-        try {
             hppfarmasi=koneksiDB.HPPFARMASI();
         } catch (Exception e) {
             hppfarmasi="dasar";
@@ -288,20 +364,23 @@ public class DlgSirkulasiBarangLPLPO extends javax.swing.JDialog {
         ppGrafikPiutangDikit = new javax.swing.JMenuItem();
         ppGrafikResepPaliingBanyak = new javax.swing.JMenuItem();
         ppGrafikResepPaliingSedikit = new javax.swing.JMenuItem();
-        ppLokasi = new javax.swing.JMenuItem();
+        ppTarifDasar = new javax.swing.JMenuItem();
+        ppTarifTransaksi = new javax.swing.JMenuItem();
+        ppTampilkanMinTransaksi = new javax.swing.JMenuItem();
+        ppSembunyikanMinTransaksi = new javax.swing.JMenuItem();
+        KdGudang = new widget.TextBox();
         internalFrame1 = new widget.InternalFrame();
         scrollPane1 = new widget.ScrollPane();
         tbDokter = new widget.Table();
         panelisi1 = new widget.panelisi();
         label19 = new widget.Label();
-        kdGudang = new widget.TextBox();
         NmGudang = new widget.TextBox();
         btnBarang1 = new widget.Button();
         label10 = new widget.Label();
         TCari = new widget.TextBox();
         BtnCari = new widget.Button();
-        label9 = new widget.Label();
         BtnAll = new widget.Button();
+        label9 = new widget.Label();
         BtnPrint = new widget.Button();
         BtnKeluar = new widget.Button();
         panelisi4 = new widget.panelisi();
@@ -453,21 +532,77 @@ public class DlgSirkulasiBarangLPLPO extends javax.swing.JDialog {
         });
         jPopupMenu1.add(ppGrafikResepPaliingSedikit);
 
-        ppLokasi.setBackground(new java.awt.Color(255, 255, 254));
-        ppLokasi.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
-        ppLokasi.setForeground(new java.awt.Color(50, 50, 50));
-        ppLokasi.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/Create-Ticket24.png"))); // NOI18N
-        ppLokasi.setText("Tampilkan Per Lokasi");
-        ppLokasi.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        ppLokasi.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
-        ppLokasi.setName("ppLokasi"); // NOI18N
-        ppLokasi.setPreferredSize(new java.awt.Dimension(180, 25));
-        ppLokasi.addActionListener(new java.awt.event.ActionListener() {
+        ppTarifDasar.setBackground(new java.awt.Color(255, 255, 254));
+        ppTarifDasar.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        ppTarifDasar.setForeground(new java.awt.Color(50, 50, 50));
+        ppTarifDasar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        ppTarifDasar.setText("Gunakan Harga Dasar");
+        ppTarifDasar.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        ppTarifDasar.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        ppTarifDasar.setName("ppTarifDasar"); // NOI18N
+        ppTarifDasar.setPreferredSize(new java.awt.Dimension(300, 25));
+        ppTarifDasar.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                ppLokasiBtnPrintActionPerformed(evt);
+                ppTarifDasarActionPerformed(evt);
             }
         });
-        jPopupMenu1.add(ppLokasi);
+        jPopupMenu1.add(ppTarifDasar);
+
+        ppTarifTransaksi.setBackground(new java.awt.Color(255, 255, 254));
+        ppTarifTransaksi.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        ppTarifTransaksi.setForeground(new java.awt.Color(50, 50, 50));
+        ppTarifTransaksi.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        ppTarifTransaksi.setText("Gunakan Harga Sesuai Transaksi");
+        ppTarifTransaksi.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        ppTarifTransaksi.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        ppTarifTransaksi.setName("ppTarifTransaksi"); // NOI18N
+        ppTarifTransaksi.setPreferredSize(new java.awt.Dimension(300, 25));
+        ppTarifTransaksi.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                ppTarifTransaksiActionPerformed(evt);
+            }
+        });
+        jPopupMenu1.add(ppTarifTransaksi);
+
+        ppTampilkanMinTransaksi.setBackground(new java.awt.Color(255, 255, 254));
+        ppTampilkanMinTransaksi.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        ppTampilkanMinTransaksi.setForeground(new java.awt.Color(50, 50, 50));
+        ppTampilkanMinTransaksi.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        ppTampilkanMinTransaksi.setText("Tampilkan Transaksi Yang Bernilai Min (-)");
+        ppTampilkanMinTransaksi.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        ppTampilkanMinTransaksi.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        ppTampilkanMinTransaksi.setName("ppTampilkanMinTransaksi"); // NOI18N
+        ppTampilkanMinTransaksi.setPreferredSize(new java.awt.Dimension(300, 25));
+        ppTampilkanMinTransaksi.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                ppTampilkanMinTransaksiActionPerformed(evt);
+            }
+        });
+        jPopupMenu1.add(ppTampilkanMinTransaksi);
+
+        ppSembunyikanMinTransaksi.setBackground(new java.awt.Color(255, 255, 254));
+        ppSembunyikanMinTransaksi.setFont(new java.awt.Font("Tahoma", 0, 11)); // NOI18N
+        ppSembunyikanMinTransaksi.setForeground(new java.awt.Color(50, 50, 50));
+        ppSembunyikanMinTransaksi.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/category.png"))); // NOI18N
+        ppSembunyikanMinTransaksi.setText("Sembunyikan Transaksi Yang Bernilai Min (-)");
+        ppSembunyikanMinTransaksi.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        ppSembunyikanMinTransaksi.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        ppSembunyikanMinTransaksi.setName("ppSembunyikanMinTransaksi"); // NOI18N
+        ppSembunyikanMinTransaksi.setPreferredSize(new java.awt.Dimension(300, 25));
+        ppSembunyikanMinTransaksi.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                ppSembunyikanMinTransaksiActionPerformed(evt);
+            }
+        });
+        jPopupMenu1.add(ppSembunyikanMinTransaksi);
+
+        KdGudang.setName("KdGudang"); // NOI18N
+        KdGudang.setPreferredSize(new java.awt.Dimension(80, 23));
+        KdGudang.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                KdGudangKeyPressed(evt);
+            }
+        });
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setUndecorated(true);
@@ -482,7 +617,7 @@ public class DlgSirkulasiBarangLPLPO extends javax.swing.JDialog {
         internalFrame1.setName("internalFrame1"); // NOI18N
         internalFrame1.setLayout(new java.awt.BorderLayout(1, 1));
 
-        scrollPane1.setToolTipText("<html>Stok Awal mengambil data dari Stok Opname pada tanggal terdekat pencarian di tanggal pertama. <br>\nJika Stok Opname pada tanggal tersebut tidak ditemukan maka Stok Awal dihitung dari <br>\nStok Akhir ditambah dan dikurangi dengan transaksi yang telah terjadi.</html>");
+        scrollPane1.setToolTipText("<html>Stok Awal mengambil data dari Stok pada riwayat obat/alkes/bhp pada tanggal terdekat pencarian di tanggal pertama. \n<br>Sirkulasi 6 ini ditujukan untuk tracking seluruh data berdasarkan nomor faktur dan nomor batch.</html>");
         scrollPane1.setComponentPopupMenu(jPopupMenu1);
         scrollPane1.setName("scrollPane1"); // NOI18N
         scrollPane1.setOpaque(true);
@@ -498,7 +633,7 @@ public class DlgSirkulasiBarangLPLPO extends javax.swing.JDialog {
 
             }
         ));
-        tbDokter.setToolTipText("<html>Stok Awal mengambil data dari Stok Opname pada tanggal terdekat pencarian di tanggal pertama. <br>Jika Stok Opname pada tanggal tersebut tidak ditemukan maka Stok Awal dihitung dari <br>Stok Akhir ditambah dan dikurangi dengan transaksi yang telah terjadi.</html>");
+        tbDokter.setToolTipText("<html>Stok Awal mengambil data dari Stok pada riwayat obat/alkes/bhp pada tanggal terdekat pencarian di tanggal pertama. \n<br>Sirkulasi 6 ini ditujukan untuk tracking seluruh data berdasarkan nomor faktur dan nomor batch.</html>");
         tbDokter.setComponentPopupMenu(jPopupMenu1);
         tbDokter.setName("tbDokter"); // NOI18N
         scrollPane1.setViewportView(tbDokter);
@@ -514,14 +649,9 @@ public class DlgSirkulasiBarangLPLPO extends javax.swing.JDialog {
         label19.setPreferredSize(new java.awt.Dimension(45, 23));
         panelisi1.add(label19);
 
-        kdGudang.setEditable(false);
-        kdGudang.setName("kdGudang"); // NOI18N
-        kdGudang.setPreferredSize(new java.awt.Dimension(100, 23));
-        panelisi1.add(kdGudang);
-
         NmGudang.setEditable(false);
         NmGudang.setName("NmGudang"); // NOI18N
-        NmGudang.setPreferredSize(new java.awt.Dimension(200, 23));
+        NmGudang.setPreferredSize(new java.awt.Dimension(150, 23));
         panelisi1.add(NmGudang);
 
         btnBarang1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/190.png"))); // NOI18N
@@ -542,7 +672,7 @@ public class DlgSirkulasiBarangLPLPO extends javax.swing.JDialog {
         panelisi1.add(label10);
 
         TCari.setName("TCari"); // NOI18N
-        TCari.setPreferredSize(new java.awt.Dimension(290, 23));
+        TCari.setPreferredSize(new java.awt.Dimension(150, 23));
         TCari.addKeyListener(new java.awt.event.KeyAdapter() {
             public void keyPressed(java.awt.event.KeyEvent evt) {
                 TCariKeyPressed(evt);
@@ -567,17 +697,11 @@ public class DlgSirkulasiBarangLPLPO extends javax.swing.JDialog {
         });
         panelisi1.add(BtnCari);
 
-        label9.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
-        label9.setName("label9"); // NOI18N
-        label9.setPreferredSize(new java.awt.Dimension(39, 30));
-        panelisi1.add(label9);
-
         BtnAll.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/Search-16x16.png"))); // NOI18N
         BtnAll.setMnemonic('A');
-        BtnAll.setText("Semua");
         BtnAll.setToolTipText("Alt+A");
         BtnAll.setName("BtnAll"); // NOI18N
-        BtnAll.setPreferredSize(new java.awt.Dimension(100, 30));
+        BtnAll.setPreferredSize(new java.awt.Dimension(28, 23));
         BtnAll.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 BtnAllActionPerformed(evt);
@@ -589,6 +713,11 @@ public class DlgSirkulasiBarangLPLPO extends javax.swing.JDialog {
             }
         });
         panelisi1.add(BtnAll);
+
+        label9.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
+        label9.setName("label9"); // NOI18N
+        label9.setPreferredSize(new java.awt.Dimension(15, 30));
+        panelisi1.add(label9);
 
         BtnPrint.setIcon(new javax.swing.ImageIcon(getClass().getResource("/picture/b_print.png"))); // NOI18N
         BtnPrint.setMnemonic('P');
@@ -751,43 +880,274 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
             JOptionPane.showMessageDialog(null,"Maaf, data sudah habis. Tidak ada data yang bisa anda print...!!!!");
             TCari.requestFocus();
         }else if(tabMode.getRowCount()!=0){
-            Sequel.queryu("delete from temporary where temp37='"+akses.getalamatip()+"'");
-            int row=tabMode.getRowCount();
-            for(int i=0;i<row;i++){  
-                Sequel.menyimpan("temporary","'"+i+"',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'"+akses.getalamatip()+"'",36,new String[]{
-                    tabMode.getValueAt(i,0).toString(),tabMode.getValueAt(i,1).toString(),tabMode.getValueAt(i,2).toString(),
-                    tabMode.getValueAt(i,3).toString(),tabMode.getValueAt(i,4).toString(),tabMode.getValueAt(i,5).toString(),
-                    tabMode.getValueAt(i,6).toString(),tabMode.getValueAt(i,7).toString(),tabMode.getValueAt(i,8).toString(),
-                    tabMode.getValueAt(i,9).toString(),tabMode.getValueAt(i,10).toString(),tabMode.getValueAt(i,11).toString(),
-                    tabMode.getValueAt(i,12).toString(),tabMode.getValueAt(i,13).toString(),tabMode.getValueAt(i,14).toString(),
-                    tabMode.getValueAt(i,15).toString(),tabMode.getValueAt(i,16).toString(),tabMode.getValueAt(i,17).toString(),
-                    tabMode.getValueAt(i,18).toString(),tabMode.getValueAt(i,19).toString(),tabMode.getValueAt(i,20).toString(),
-                    tabMode.getValueAt(i,21).toString(),tabMode.getValueAt(i,22).toString(),tabMode.getValueAt(i,23).toString(),
-                    tabMode.getValueAt(i,24).toString(),tabMode.getValueAt(i,25).toString(),tabMode.getValueAt(i,26).toString(),
-                    tabMode.getValueAt(i,27).toString(),tabMode.getValueAt(i,28).toString(),tabMode.getValueAt(i,29).toString(),
-                    tabMode.getValueAt(i,30).toString(),tabMode.getValueAt(i,31).toString(),tabMode.getValueAt(i,32).toString(),
-                    tabMode.getValueAt(i,33).toString(),tabMode.getValueAt(i,34).toString(),tabMode.getValueAt(i,35).toString()
-                }); 
-            }
-            
-            Map<String, Object> param = new HashMap<>(); 
-                param.put("namars",akses.getnamars());
-                param.put("alamatrs",akses.getalamatrs());
-                param.put("kotars",akses.getkabupatenrs());
-                param.put("propinsirs",akses.getpropinsirs());
-                param.put("kontakrs",akses.getkontakrs());
-                param.put("emailrs",akses.getemailrs());   
-                param.put("logo",Sequel.cariGambar("select setting.logo from setting")); 
             this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-            if(lokasi.equals("")){
-                Valid.MyReportqry("rptSirkulasi9.jasper","report","::[ Sirkulasi Barang ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
-            }else if(!lokasi.equals("")){
-                param.put("bangsal",lokasi); 
-                Valid.MyReportqry("rptSirkulasi10.jasper","report","::[ Sirkulasi Barang ]::","select * from temporary where temporary.temp37='"+akses.getalamatip()+"' order by temporary.no",param);
-            }    
+            try {            
+                File g = new File("file2.css");            
+                BufferedWriter bg = new BufferedWriter(new FileWriter(g));
+                bg.write(
+                        ".isi td{border-right: 1px solid #e2e7dd;font: 11px tahoma;height:12px;border-bottom: 1px solid #e2e7dd;background: #ffffff;color:#323232;}"+
+                        ".isi2 td{font: 11px tahoma;height:12px;background: #ffffff;color:#323232;}"+                    
+                        ".isi3 td{border-right: 1px solid #e2e7dd;font: 11px tahoma;height:12px;border-top: 1px solid #e2e7dd;background: #ffffff;color:#323232;}"+
+                        ".isi4 td{font: 11px tahoma;height:12px;border-top: 1px solid #e2e7dd;background: #ffffff;color:#323232;}"
+                );
+                bg.close();
+
+                File f;            
+                BufferedWriter bw; 
+
+                pilihan = (String)JOptionPane.showInputDialog(null,"Silahkan pilih laporan..!","Pilihan Cetak",JOptionPane.QUESTION_MESSAGE,null,new Object[]{"Laporan 1 (HTML)","Laporan 2 (WPS)","Laporan 3 (CSV)"},"Laporan 1 (HTML)");
+                switch (pilihan) {
+                    case "Laporan 1 (HTML)":
+                            htmlContent = new StringBuilder();
+                            htmlContent.append(                             
+                                "<tr class='isi'>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Kode Barang</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>No.Batch</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>No.Faktur</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Nama Barang</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Satuan</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Tgl.Awal</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Stok Awal</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Stok Awal(Rp)</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Pengadaan</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Pengadaan(Rp)</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Penerimaan</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Penerimaan(Rp)</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Penjualan</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Penjualan(Rp)</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Ke Pasien</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Ke Pasien(Rp)</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Piutang Jual</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Piutang Jual(Rp)</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Retur Beli</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Retur Beli(Rp)</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Retur Jual</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Retur Jual(Rp)</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Retur Piutang</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Retur Piutang(Rp)</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Pengambilan UTD</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Pengambilan UTD(Rp)</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Stok Keluar Medis</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Stok Keluar Medis(Rp)</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Resep Pulang</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Resep Pulang(Rp)</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Mutasi Masuk</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Mutasi Masuk(Rp)</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Mutasi Keluar</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Mutasi Keluar(Rp)</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Hibah</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Hibah(Rp)</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Stok Akhir</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Stok Akhir(Rp)</td>"+
+                                "</tr>"
+                            ); 
+                            for(i=0;i<tabMode.getRowCount();i++){  
+                                htmlContent.append(                             
+                                    "<tr class='isi'>"+
+                                        "<td valign='top'>"+tabMode.getValueAt(i,0)+"</td>"+
+                                        "<td valign='top'>"+tabMode.getValueAt(i,1)+"</td>"+
+                                        "<td valign='top'>"+tabMode.getValueAt(i,2)+"</td>"+
+                                        "<td valign='top'>"+tabMode.getValueAt(i,3)+"</td>"+
+                                        "<td valign='top'>"+tabMode.getValueAt(i,4)+"</td>"+
+                                        "<td valign='top'>"+tabMode.getValueAt(i,5)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,6)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,7)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,8)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,9)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,10)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,11)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,12)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,13)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,14)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,15)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,16)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,17)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,18)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,19)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,20)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,21)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,22)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,23)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,24)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,25)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,26)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,27)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,28)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,29)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,30)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,31)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,32)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,33)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,34)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,35)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,36)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,37)+"</td>"+
+                                    "</tr>"
+                                ); 
+                            }            
+
+                            f = new File("SirkulasiObat.html");            
+                            bw = new BufferedWriter(new FileWriter(f));            
+                            bw.write("<html>"+
+                                        "<head><link href=\"file2.css\" rel=\"stylesheet\" type=\"text/css\" /></head>"+
+                                        "<body>"+
+                                            "<table width='3600px' border='0' align='center' cellpadding='3px' cellspacing='0' class='tbl_form'>"+
+                                                "<tr class='isi2'>"+
+                                                    "<td valign='top' align='center'>"+
+                                                        "<font size='4' face='Tahoma'>"+akses.getnamars()+"</font><br>"+
+                                                        akses.getalamatrs()+", "+akses.getkabupatenrs()+", "+akses.getpropinsirs()+"<br>"+
+                                                        akses.getkontakrs()+", E-mail : "+akses.getemailrs()+"<br><br>"+
+                                                        "<font size='2' face='Tahoma'>SIRKULASI OBAT/ALKES/BHP PERIODE "+Tgl1.getSelectedItem()+" s.d. "+Tgl2.getSelectedItem()+"<br><br></font>"+        
+                                                    "</td>"+
+                                               "</tr>"+
+                                            "</table>"+
+                                            "<table width='3600px' border='0' align='center' cellpadding='3px' cellspacing='0' class='tbl_form'>"+
+                                                htmlContent.toString()+
+                                            "</table>"+
+                                        "</body>"+                   
+                                     "</html>"
+                            );
+
+                            bw.close();                         
+                            Desktop.getDesktop().browse(f.toURI());
+                        break;
+                    case "Laporan 2 (WPS)":
+                            htmlContent = new StringBuilder();
+                            htmlContent.append(                             
+                                "<tr class='isi'>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Kode Barang</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>No.Batch</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>No.Faktur</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Nama Barang</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Satuan</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Tgl.Awal</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Stok Awal</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Stok Awal(Rp)</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Pengadaan</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Pengadaan(Rp)</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Penerimaan</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Penerimaan(Rp)</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Penjualan</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Penjualan(Rp)</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Ke Pasien</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Ke Pasien(Rp)</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Piutang Jual</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Piutang Jual(Rp)</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Retur Beli</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Retur Beli(Rp)</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Retur Jual</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Retur Jual(Rp)</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Retur Piutang</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Retur Piutang(Rp)</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Pengambilan UTD</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Pengambilan UTD(Rp)</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Stok Keluar Medis</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Stok Keluar Medis(Rp)</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Resep Pulang</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Resep Pulang(Rp)</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Mutasi Masuk</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Mutasi Masuk(Rp)</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Mutasi Keluar</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Mutasi Keluar(Rp)</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Hibah</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Hibah(Rp)</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Stok Akhir</td>"+
+                                    "<td valign='middle' bgcolor='#FFFAFA' align='center'>Stok Akhir(Rp)</td>"+
+                                "</tr>"
+                            ); 
+                            for(i=0;i<tabMode.getRowCount();i++){  
+                                htmlContent.append(                             
+                                    "<tr class='isi'>"+
+                                        "<td valign='top'>"+tabMode.getValueAt(i,0)+"</td>"+
+                                        "<td valign='top'>"+tabMode.getValueAt(i,1)+"</td>"+
+                                        "<td valign='top'>"+tabMode.getValueAt(i,2)+"</td>"+
+                                        "<td valign='top'>"+tabMode.getValueAt(i,3)+"</td>"+
+                                        "<td valign='top'>"+tabMode.getValueAt(i,4)+"</td>"+
+                                        "<td valign='top'>"+tabMode.getValueAt(i,5)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,6)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,7)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,8)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,9)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,10)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,11)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,12)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,13)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,14)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,15)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,16)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,17)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,18)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,19)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,20)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,21)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,22)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,23)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,24)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,25)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,26)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,27)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,28)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,29)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,30)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,31)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,32)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,33)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,34)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,35)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,36)+"</td>"+
+                                        "<td valign='top' align='right'>"+tabMode.getValueAt(i,37)+"</td>"+
+                                    "</tr>"
+                                ); 
+                            }            
+
+                            f = new File("SirkulasiObat.wps");            
+                            bw = new BufferedWriter(new FileWriter(f));            
+                            bw.write("<html>"+
+                                        "<head><link href=\"file2.css\" rel=\"stylesheet\" type=\"text/css\" /></head>"+
+                                        "<body>"+
+                                            "<table width='3600px' border='0' align='center' cellpadding='3px' cellspacing='0' class='tbl_form'>"+
+                                                "<tr class='isi2'>"+
+                                                    "<td valign='top' align='center'>"+
+                                                        "<font size='4' face='Tahoma'>"+akses.getnamars()+"</font><br>"+
+                                                        akses.getalamatrs()+", "+akses.getkabupatenrs()+", "+akses.getpropinsirs()+"<br>"+
+                                                        akses.getkontakrs()+", E-mail : "+akses.getemailrs()+"<br><br>"+
+                                                        "<font size='2' face='Tahoma'>DETAIL JM DOKTER PERIODE "+Tgl1.getSelectedItem()+" s.d. "+Tgl2.getSelectedItem()+"<br><br></font>"+        
+                                                    "</td>"+
+                                               "</tr>"+
+                                            "</table>"+
+                                            "<table width='3600px' border='0' align='center' cellpadding='3px' cellspacing='0' class='tbl_form'>"+
+                                                htmlContent.toString()+
+                                            "</table>"+
+                                        "</body>"+                   
+                                     "</html>"
+                            );
+
+                            bw.close();                         
+                            Desktop.getDesktop().browse(f.toURI());
+                        break;
+                    case "Laporan 3 (CSV)":
+                            htmlContent = new StringBuilder();
+                            htmlContent.append(                             
+                                "\"Kode Barang\";\"No.Batch\";\"No.Faktur\";\"Nama Barang\";\"Satuan\";\"Tgl.Awal\";\"Stok Awal\";\"Stok Awal(Rp)\";\"Pengadaan\";\"Pengadaan(Rp)\";\"Penerimaan\";\"Penerimaan(Rp)\";\"Penjualan\";\"Penjualan(Rp)\";\"Ke Pasien\";\"Ke Pasien(Rp)\";\"Piutang Jual\";\"Piutang Jual(Rp)\";\"Retur Beli\";\"Retur Beli(Rp)\";\"Retur Jual\";\"Retur Jual(Rp)\";\"Retur Piutang\";\"Retur Piutang(Rp)\";\"Pengambilan UTD\";\"Pengambilan UTD(Rp)\";\"Stok Keluar Medis\";\"Stok Keluar Medis(Rp)\";\"Resep Pulang\";\"Resep Pulang(Rp)\";\"Mutasi Masuk\";\"Mutasi Masuk(Rp)\";\"Mutasi Keluar\";\"Mutasi Keluar(Rp)\";\"Hibah\";\"Hibah(Rp)\";\"Stok Akhir\";\"Stok Akhir(Rp)\"\n"
+                            ); 
+                            for(i=0;i<tabMode.getRowCount();i++){  
+                                htmlContent.append(                             
+                                    "\""+tabMode.getValueAt(i,0)+"\";\""+tabMode.getValueAt(i,1)+"\";\""+tabMode.getValueAt(i,2)+"\";\""+tabMode.getValueAt(i,3)+"\";\""+tabMode.getValueAt(i,4)+"\";\""+tabMode.getValueAt(i,5)+"\";\""+tabMode.getValueAt(i,6)+"\";\""+tabMode.getValueAt(i,7)+"\";\""+tabMode.getValueAt(i,8)+"\";\""+tabMode.getValueAt(i,9)+"\";\""+tabMode.getValueAt(i,10)+"\";\""+tabMode.getValueAt(i,11)+"\";\""+tabMode.getValueAt(i,12)+"\";\""+tabMode.getValueAt(i,13)+"\";\""+tabMode.getValueAt(i,14)+"\";\""+tabMode.getValueAt(i,15)+"\";\""+tabMode.getValueAt(i,16)+"\";\""+tabMode.getValueAt(i,17)+"\";\""+tabMode.getValueAt(i,18)+"\";\""+tabMode.getValueAt(i,19)+"\";\""+tabMode.getValueAt(i,20)+"\";\""+tabMode.getValueAt(i,21)+"\";\""+tabMode.getValueAt(i,22)+"\";\""+tabMode.getValueAt(i,23)+"\";\""+tabMode.getValueAt(i,24)+"\";\""+tabMode.getValueAt(i,25)+"\";\""+tabMode.getValueAt(i,26)+"\";\""+tabMode.getValueAt(i,27)+"\";\""+tabMode.getValueAt(i,28)+"\";\""+tabMode.getValueAt(i,29)+"\";\""+tabMode.getValueAt(i,30)+"\";\""+tabMode.getValueAt(i,31)+"\";\""+tabMode.getValueAt(i,32)+"\";\""+tabMode.getValueAt(i,33)+"\";\""+tabMode.getValueAt(i,34)+"\";\""+tabMode.getValueAt(i,35)+"\";\""+tabMode.getValueAt(i,36)+"\";\""+tabMode.getValueAt(i,37)+"\"\n"
+                                ); 
+                            }            
+
+                            f = new File("SirkulasiObat.csv");            
+                            bw = new BufferedWriter(new FileWriter(f));            
+                            bw.write(htmlContent.toString());
+
+                            bw.close();                         
+                            Desktop.getDesktop().browse(f.toURI());
+                        break; 
+                }                 
+            } catch (Exception e) {
+            }   
             this.setCursor(Cursor.getDefaultCursor());
         }
-        
     }//GEN-LAST:event_BtnPrintActionPerformed
 
     private void BtnPrintKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_BtnPrintKeyPressed
@@ -820,8 +1180,7 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
 
     private void BtnCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnCariActionPerformed
         this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR)); 
-//        lokasi="";
-        prosesCari2(kdGudang.getText());
+        prosesCari();
         this.setCursor(Cursor.getDefaultCursor());
     }//GEN-LAST:event_BtnCariActionPerformed
 
@@ -838,9 +1197,8 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
         nmgolongan.setText("");
         nmjns.setText("");
         nmkategori.setText("");
-        lokasi="";
         this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR)); 
-//        prosesCari();
+        prosesCari();
         this.setCursor(Cursor.getDefaultCursor());
     }//GEN-LAST:event_BtnAllActionPerformed
 
@@ -928,13 +1286,6 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
         grafik.setVisible(true);
     }//GEN-LAST:event_ppGrafikResepPaliingSedikitActionPerformed
 
-    private void ppLokasiBtnPrintActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ppLokasiBtnPrintActionPerformed
-        bangsal.isCek();
-        bangsal.setSize(internalFrame1.getWidth() - 40, internalFrame1.getHeight() - 40);
-        bangsal.setLocationRelativeTo(internalFrame1);
-        bangsal.setVisible(true);
-    }//GEN-LAST:event_ppLokasiBtnPrintActionPerformed
-
     private void BtnJenisActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnJenisActionPerformed
         jenis.isCek();
         jenis.setSize(internalFrame1.getWidth() - 20, internalFrame1.getHeight() - 20);
@@ -959,6 +1310,10 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
         golongan.setVisible(true);
     }//GEN-LAST:event_BtnGolonganActionPerformed
 
+    private void KdGudangKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_KdGudangKeyPressed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_KdGudangKeyPressed
+
     private void btnBarang1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBarang1ActionPerformed
         akses.setform("DlgSirkulasiBarang6");
         bangsal.emptTeks();
@@ -968,6 +1323,26 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
         bangsal.setAlwaysOnTop(false);
         bangsal.setVisible(true);
     }//GEN-LAST:event_btnBarang1ActionPerformed
+
+    private void ppTarifDasarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ppTarifDasarActionPerformed
+        tarifdasar="ya";
+        prosesCari();
+    }//GEN-LAST:event_ppTarifDasarActionPerformed
+
+    private void ppTarifTransaksiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ppTarifTransaksiActionPerformed
+        tarifdasar="tidak";
+        prosesCari();
+    }//GEN-LAST:event_ppTarifTransaksiActionPerformed
+
+    private void ppTampilkanMinTransaksiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ppTampilkanMinTransaksiActionPerformed
+        tampilmin="ya";
+        prosesCari();
+    }//GEN-LAST:event_ppTampilkanMinTransaksiActionPerformed
+
+    private void ppSembunyikanMinTransaksiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ppSembunyikanMinTransaksiActionPerformed
+        tampilmin="tidak";
+        prosesCari();
+    }//GEN-LAST:event_ppSembunyikanMinTransaksiActionPerformed
 
     /**
     * @param args the command line arguments
@@ -994,6 +1369,7 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
     private widget.Button BtnKeluar;
     private widget.Button BtnPrint;
     private widget.TextBox Kd2;
+    private widget.TextBox KdGudang;
     private widget.TextBox NmGudang;
     private widget.TextBox TCari;
     private widget.Tanggal Tgl1;
@@ -1001,7 +1377,6 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
     private widget.Button btnBarang1;
     private widget.InternalFrame internalFrame1;
     private javax.swing.JPopupMenu jPopupMenu1;
-    private widget.TextBox kdGudang;
     private widget.Label label10;
     private widget.Label label11;
     private widget.Label label18;
@@ -1023,1079 +1398,662 @@ private void KdKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKdKey
     private javax.swing.JMenuItem ppGrafikResepPaliingSedikit;
     private javax.swing.JMenuItem ppGrafikbeliBanyak;
     private javax.swing.JMenuItem ppGrafikbelidikit;
-    private javax.swing.JMenuItem ppLokasi;
+    private javax.swing.JMenuItem ppSembunyikanMinTransaksi;
+    private javax.swing.JMenuItem ppTampilkanMinTransaksi;
+    private javax.swing.JMenuItem ppTarifDasar;
+    private javax.swing.JMenuItem ppTarifTransaksi;
     private widget.ScrollPane scrollPane1;
     private widget.Table tbDokter;
     // End of variables declaration//GEN-END:variables
 
-//    private void prosesCari() {
-//        Valid.tabelKosong(tabMode);      
-//        try{   
-//            this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-//            ttltotaljual=0;ttltotalbeli=0;ttltotalpesan=0;ttltotalpiutang=0;ttltotalutd=0;ttltotalkeluar=0;ttltotalmutasikeluar=0;
-//            ttltotalmutasimasuk=0;ttltotalretbeli=0;ttltotalretjual=0;ttltotalretpiut=0;ttltotalpasin=0;ttltotalrespulang=0;
-//            ttltotalhibah=0;ttltotalstok=0;ttltotalstokawal=0;ttltotalstokakhir=0;
-//            ps=koneksi.prepareStatement(
-//                    "select databarang.kode_brng,databarang.nama_brng,kodesatuan.satuan,kategori_barang.nama as kategori "+
-//                    "from databarang inner join kodesatuan on databarang.kode_sat=kodesatuan.kode_sat "+
-//                    "inner join jenis on databarang.kdjns=jenis.kdjns "+
-//                    "inner join golongan_barang on databarang.kode_golongan=golongan_barang.kode "+
-//                    "inner join kategori_barang on databarang.kode_kategori=kategori_barang.kode where "+
-//                    "jenis.nama like ? and kategori_barang.nama like ? and golongan_barang.nama like ? and "+
-//                    "(databarang.kode_brng like ? or databarang.nama_brng like ?) order by databarang.kode_brng");
-//            try {
-//                ps.setString(1,"%"+nmjns.getText().trim()+"%");
-//                ps.setString(2,"%"+nmkategori.getText().trim()+"%");
-//                ps.setString(3,"%"+nmgolongan.getText().trim()+"%");
-//                ps.setString(4,"%"+TCari.getText().trim()+"%");
-//                ps.setString(5,"%"+TCari.getText().trim()+"%");
-//                rs=ps.executeQuery();   
-//                
-////                if(aktifkanbatch.equals("yes")){
-////                    qrystok="select sum(gudangbarang.stok),(sum(gudangbarang.stok)*databarang."+hppfarmasi+") as aset,databarang."+hppfarmasi+" as harga "+
-////                            "from gudangbarang inner join databarang on gudangbarang.kode_brng=databarang.kode_brng "+
-////                            "where gudangbarang.kode_brng=? and gudangbarang.no_batch<>'' and gudangbarang.no_faktur<>''";
-////                }else{
-////                    qrystok="select sum(gudangbarang.stok),(sum(gudangbarang.stok)*databarang."+hppfarmasi+") as aset,databarang."+hppfarmasi+" as harga "+
-////                            "from gudangbarang inner join databarang on gudangbarang.kode_brng=databarang.kode_brng "+
-////                            "where gudangbarang.kode_brng=? and gudangbarang.no_batch='' and gudangbarang.no_faktur=''";
-////                }
-////                qrystok="select sum(gudangbarang.stok),(sum(gudangbarang.stok)*databarang."+hppfarmasi+") as aset,databarang."+hppfarmasi+" as harga "+
-////                            "from gudangbarang inner join databarang on gudangbarang.kode_brng=databarang.kode_brng "+
-////                            "where gudangbarang.kode_brng=?";
-//                qrystok="select sum(gudangbarang.stok),(sum(gudangbarang.stok)*databarang."+hppfarmasi+") as aset,databarang."+hppfarmasi+" as harga "+
-//                            "from gudangbarang inner join databarang on gudangbarang.kode_brng=databarang.kode_brng "+
-//                            "where gudangbarang.kode_brng=? and gudangbarang.kd_bangsal=?";
-//                
-//                while(rs.next()){
-//                    jumlahjual=0;jumlahbeli=0;jumlahpiutang=0;jumlahpesan=0;jumlahretbeli=0;jumlahretjual=0;rowstokawal=0;
-//                    jumlahretpiut=0;jumlahpasin=0;stok=0;stokawal=0;jumlahutd=0;jumlahkeluar=0;jumlahrespulang=0;
-//                    jumlahmutasikeluar=0;jumlahmutasimasuk=0;jumlahhibah=0;stokakhir=0;tglopname="0000-00-00";
-//                    totaljual=0;totalbeli=0;totalpesan=0;totalpiutang=0;totalutd=0;totalkeluar=0;totalmutasikeluar=0;
-//                    totalmutasimasuk=0;totalretbeli=0;totalretjual=0;totalretpiut=0;totalpasin=0;totalrespulang=0;
-//                    totalhibah=0;totalstok=0;totalstokawal=0;totalstokakhir=0;harga=0;
-//                    tglopname=Sequel.cariIsi("select opname.tanggal from opname where opname.kode_brng='"+rs.getString(1)+"' and opname.tanggal between '"+Valid.SetTgl(Tgl1.getSelectedItem()+"")+"' and '"+Valid.SetTgl(Tgl2.getSelectedItem()+"")+"' order by opname.tanggal asc limit 1");
-//
-//                    if(tglopname.equals("")){
-//                        tglopname=Valid.SetTgl(Tgl1.getSelectedItem()+"");
-//                    }
-//                    
-//                    ps2=koneksi.prepareStatement(qrystok);
-//                    try {
-//                        ps2.setString(1,rs.getString(1));
-//                        ps2.setString(1,kdGudang.getText());
-//                        rs2=ps2.executeQuery();
-//                        if(rs2.next()){
-//                            stok=rs2.getDouble(1);
-//                            totalstok=rs2.getDouble(2);
-//                            harga=rs2.getDouble(3);
-//                        } 
-//                    } catch (Exception e) {
-//                        System.out.println("Note : "+e);
-//                    } finally{
-//                        if(rs2!=null){
-//                            rs2.close();
-//                        }
-//                        if(ps2!=null){
-//                            ps2.close();
-//                        }
-//                    }
-//                                       
-//                    //pembelian 
-//                    ps2=koneksi.prepareStatement("select sum(detailbeli.jumlah2), sum(detailbeli.total) "+
-//                        " from pembelian inner join detailbeli "+
-//                        " on pembelian.no_faktur=detailbeli.no_faktur "+
-//                        " where detailbeli.kode_brng=? and pembelian.tgl_beli "+
-//                        " between ? and ? ");
-//                    try {
-//                        ps2.setString(1,rs.getString(1));
-//                        ps2.setString(2,tglopname);
-//                        ps2.setString(3,Valid.SetTgl(Tgl2.getSelectedItem()+""));
-//                        rs2=ps2.executeQuery();
-//                        if(rs2.next()){                    
-//                            jumlahbeli=rs2.getDouble(1);   
-//                            totalbeli=rs2.getDouble(2);
-//                        }
-//                    } catch (Exception e) {
-//                        System.out.println("Note : "+e);
-//                    } finally{
-//                        if(rs2!=null){
-//                            rs2.close();
-//                        }
-//                        if(ps2!=null){
-//                            ps2.close();
-//                        }
-//                    }
-//                        
-//                    //pemesanan
-//                    ps2=koneksi.prepareStatement("select sum(detailpesan.jumlah2), sum(detailpesan.total) "+
-//                        " from pemesanan inner join detailpesan "+
-//                        " on pemesanan.no_faktur=detailpesan.no_faktur "+
-//                        " where detailpesan.kode_brng=? and pemesanan.tgl_pesan "+
-//                        " between ? and ? ");            
-//                    try {
-//                        ps2.setString(1,rs.getString(1));
-//                        ps2.setString(2,tglopname);
-//                        ps2.setString(3,Valid.SetTgl(Tgl2.getSelectedItem()+""));
-//                        rs2=ps2.executeQuery();
-//                        if(rs2.next()){                    
-//                            jumlahpesan=rs2.getDouble(1);  
-//                            totalpesan=rs2.getDouble(2);
-//                        }
-//                    } catch (Exception e) {
-//                        System.out.println("Note : "+e);
-//                    } finally{
-//                        if(rs2!=null){
-//                            rs2.close();
-//                        }
-//                        if(ps2!=null){
-//                            ps2.close();
-//                        }
-//                    }
-//                        
-//                    //penjualan
-//                    ps2=koneksi.prepareStatement("select sum(detailjual.jumlah), sum(detailjual.total) "+
-//                        " from penjualan inner join detailjual "+
-//                        " on penjualan.nota_jual=detailjual.nota_jual "+
-//                        " where penjualan.status='Sudah Dibayar' and detailjual.kode_brng=? and "+
-//                        " penjualan.tgl_jual between ? and ? ");
-//                    try {
-//                        ps2.setString(1,rs.getString(1));
-//                        ps2.setString(2,tglopname);
-//                        ps2.setString(3,Valid.SetTgl(Tgl2.getSelectedItem()+""));
-//                        rs2=ps2.executeQuery();
-//                        if(rs2.next()){                    
-//                            jumlahjual=rs2.getDouble(1);   
-//                            totaljual=rs2.getDouble(2);
-//                        }
-//                    } catch (Exception e) {
-//                        System.out.println("Note : "+e);
-//                    } finally{
-//                        if(rs2!=null){
-//                            rs2.close();
-//                        }
-//                        if(ps2!=null){
-//                            ps2.close();
-//                        }
-//                    }
-//                        
-//
-//                    //piutang 
-//                    ps2=koneksi.prepareStatement("select sum(detailpiutang.jumlah), sum(detailpiutang.total) "+
-//                        " from piutang inner join detailpiutang "+
-//                        " on piutang.nota_piutang=detailpiutang.nota_piutang "+
-//                        " where detailpiutang.kode_brng=? and "+
-//                        " piutang.tgl_piutang between ? and ? ");            
-//                    try {
-//                        ps2.setString(1,rs.getString(1));
-//                        ps2.setString(2,tglopname);
-//                        ps2.setString(3,Valid.SetTgl(Tgl2.getSelectedItem()+""));
-//                        rs2=ps2.executeQuery();
-//                        if(rs2.next()){                    
-//                            jumlahpiutang=rs2.getDouble(1);
-//                            totalpiutang=rs2.getDouble(2);
-//                        }
-//                    } catch (Exception e) {
-//                        System.out.println("Note : "+e);
-//                    } finally{
-//                        if(rs2!=null){
-//                            rs2.close();
-//                        }
-//                        if(ps2!=null){
-//                            ps2.close();
-//                        }
-//                    }   
-//
-//                    //returbeli
-//                    ps2=koneksi.prepareStatement("select sum(detreturbeli.jml_retur2), sum(detreturbeli.total) "+
-//                        " from returbeli inner join detreturbeli "+
-//                        " on returbeli.no_retur_beli=detreturbeli.no_retur_beli "+
-//                        " where detreturbeli.kode_brng=? and "+
-//                        " returbeli.tgl_retur between ? and ? ");            
-//                    try {
-//                        ps2.setString(1,rs.getString(1));
-//                        ps2.setString(2,tglopname);
-//                        ps2.setString(3,Valid.SetTgl(Tgl2.getSelectedItem()+""));
-//                        rs2=ps2.executeQuery();
-//                        if(rs2.next()){                    
-//                            jumlahretbeli=rs2.getDouble(1);
-//                            totalretbeli=rs2.getDouble(2);
-//                        }
-//                    } catch (Exception e) {
-//                        System.out.println("Note : "+e);
-//                    } finally{
-//                        if(rs2!=null){
-//                            rs2.close();
-//                        }
-//                        if(ps2!=null){
-//                            ps2.close();
-//                        }
-//                    }
-//                        
-//                    //returjual
-//                    ps2=koneksi.prepareStatement("select sum(detreturjual.jml_retur), sum(detreturjual.subtotal) "+
-//                        " from returjual inner join detreturjual "+
-//                        " on returjual.no_retur_jual=detreturjual.no_retur_jual "+
-//                        " where detreturjual.kode_brng=? and "+
-//                        " returjual.tgl_retur between ? and ? ");            
-//                    try {
-//                        ps2.setString(1,rs.getString(1));
-//                        ps2.setString(2,tglopname);
-//                        ps2.setString(3,Valid.SetTgl(Tgl2.getSelectedItem()+""));
-//                        rs2=ps2.executeQuery();
-//                        if(rs2.next()){                    
-//                            jumlahretjual=rs2.getDouble(1);
-//                            totalretjual=rs2.getDouble(2);
-//                        } 
-//                    } catch (Exception e) {
-//                        System.out.println("Note : "+e);
-//                    } finally{
-//                        if(rs2!=null){
-//                            rs2.close();
-//                        }
-//                        if(ps2!=null){
-//                            ps2.close();
-//                        }
-//                    }
-//                                       
-//                    ps2=koneksi.prepareStatement("select sum(detreturpiutang.jml_retur), sum(detreturpiutang.subtotal) "+
-//                        " from returpiutang inner join detreturpiutang "+
-//                        " on returpiutang.no_retur_piutang=detreturpiutang.no_retur_piutang "+
-//                        " where detreturpiutang.kode_brng=? and "+
-//                        " returpiutang.tgl_retur between ? and ?");            
-//                    try {
-//                        ps2.setString(1,rs.getString(1));
-//                        ps2.setString(2,tglopname);
-//                        ps2.setString(3,Valid.SetTgl(Tgl2.getSelectedItem()+""));
-//                        rs2=ps2.executeQuery();
-//                        if(rs2.next()){                    
-//                            jumlahretpiut=rs2.getDouble(1);
-//                            totalretpiut=rs2.getDouble(2);
-//                        }
-//                    } catch (Exception e) {
-//                        System.out.println("Note : "+e);
-//                    } finally{
-//                        if(rs2!=null){
-//                            rs2.close();
-//                        }
-//                        if(ps2!=null){
-//                            ps2.close();
-//                        }
-//                    }  
-//                    
-//                    ps2=koneksi.prepareStatement("select sum(detail_pemberian_obat.jml) as jumlah, "+
-//                        "(sum(detail_pemberian_obat.total)-sum(detail_pemberian_obat.embalase+detail_pemberian_obat.tuslah)) as jumpas "+
-//                        " from detail_pemberian_obat where detail_pemberian_obat.kode_brng=? and "+
-//                        " detail_pemberian_obat.tgl_perawatan between ? and ?");            
-//                    try {
-//                        ps2.setString(1,rs.getString(1));
-//                        ps2.setString(2,tglopname);
-//                        ps2.setString(3,Valid.SetTgl(Tgl2.getSelectedItem()+""));
-//                        rs2=ps2.executeQuery();
-//                        if(rs2.next()){                    
-//                            jumlahpasin=rs2.getDouble(1);
-//                            totalpasin=rs2.getDouble(2);
-//                        }
-//                    } catch (Exception e) {
-//                        System.out.println("Note : "+e);
-//                    } finally{
-//                        if(rs2!=null){
-//                            rs2.close();
-//                        }
-//                        if(ps2!=null){
-//                            ps2.close();
-//                        }
-//                    }
-//                        
-//                    ps2=koneksi.prepareStatement("select sum(utd_pengambilan_medis.jml) as jumlah, "+
-//                        "sum(utd_pengambilan_medis.total) as jumpas "+
-//                        " from utd_pengambilan_medis where utd_pengambilan_medis.kode_brng=? and "+
-//                        " utd_pengambilan_medis.tanggal between ? and ?");            
-//                    try {
-//                        ps2.setString(1,rs.getString(1));
-//                        ps2.setString(2,tglopname);
-//                        ps2.setString(3,Valid.SetTgl(Tgl2.getSelectedItem()+""));
-//                        rs2=ps2.executeQuery();
-//                        if(rs2.next()){                    
-//                            jumlahutd=rs2.getDouble(1);
-//                            totalutd=rs2.getDouble(2);
-//                        }
-//                    } catch (Exception e) {
-//                        System.out.println("Note : "+e);
-//                    } finally{
-//                        if(rs2!=null){
-//                            rs2.close();
-//                        }
-//                        if(ps2!=null){
-//                            ps2.close();
-//                        }
-//                    }
-//
-//                    ps2=koneksi.prepareStatement("select sum(detail_pengeluaran_obat_bhp.jumlah), sum(detail_pengeluaran_obat_bhp.total) "+
-//                        " from pengeluaran_obat_bhp inner join detail_pengeluaran_obat_bhp "+
-//                        " on pengeluaran_obat_bhp.no_keluar=detail_pengeluaran_obat_bhp.no_keluar "+
-//                        " where detail_pengeluaran_obat_bhp.kode_brng=? and pengeluaran_obat_bhp.tanggal "+
-//                        " between ? and ? ");
-//                    try {
-//                        ps2.setString(1,rs.getString(1));
-//                        ps2.setString(2,tglopname);
-//                        ps2.setString(3,Valid.SetTgl(Tgl2.getSelectedItem()+""));
-//                        rs2=ps2.executeQuery();
-//                        if(rs2.next()){                    
-//                            jumlahkeluar=rs2.getDouble(1);
-//                            totalkeluar=rs2.getDouble(2);
-//                        }
-//                    } catch (Exception e) {
-//                        System.out.println("Note : "+e);
-//                    } finally{
-//                        if(rs2!=null){
-//                            rs2.close();
-//                        }
-//                        if(ps2!=null){
-//                            ps2.close();
-//                        }
-//                    }    
-//
-//                    ps2=koneksi.prepareStatement("select sum(resep_pulang.jml_barang), sum(resep_pulang.total) "+
-//                        " from resep_pulang where resep_pulang.kode_brng=? and "+
-//                        " resep_pulang.tanggal between ? and ?");
-//                    try {
-//                        ps2.setString(1,rs.getString(1));
-//                        ps2.setString(2,tglopname);
-//                        ps2.setString(3,Valid.SetTgl(Tgl2.getSelectedItem()+""));
-//                        rs2=ps2.executeQuery();
-//                        if(rs2.next()){                    
-//                            jumlahrespulang=rs2.getDouble(1);
-//                            totalrespulang=rs2.getDouble(2);
-//                        }
-//                    } catch (Exception e) {
-//                        System.out.println("Notifikas Resep Pulang : "+e);
-//                    } finally{
-//                        if(rs2!=null){
-//                            rs2.close();
-//                        }
-//                        if(ps2!=null){
-//                            ps2.close();
-//                        }
-//                    }
-//                    
-//                    //hibah 
-//                    ps2=koneksi.prepareStatement("select sum(detailhibah_obat_bhp.jumlah2), sum(detailhibah_obat_bhp.subtotaldiakui) "+
-//                        " from hibah_obat_bhp inner join detailhibah_obat_bhp "+
-//                        " on hibah_obat_bhp.no_hibah=detailhibah_obat_bhp.no_hibah "+
-//                        " where detailhibah_obat_bhp.kode_brng=? and hibah_obat_bhp.tgl_hibah "+
-//                        " between ? and ? ");
-//                    try {
-//                        ps2.setString(1,rs.getString(1));
-//                        ps2.setString(2,tglopname);
-//                        ps2.setString(3,Valid.SetTgl(Tgl2.getSelectedItem()+""));
-//                        rs2=ps2.executeQuery();
-//                        if(rs2.next()){                    
-//                            jumlahhibah=rs2.getDouble(1);
-//                            totalhibah=rs2.getDouble(2);
-//                        }
-//                    } catch (Exception e) {
-//                        System.out.println("Note : "+e);
-//                    } finally{
-//                        if(rs2!=null){
-//                            rs2.close();
-//                        }
-//                        if(ps2!=null){
-//                            ps2.close();
-//                        }
-//                    }
-//
-//                    ps2=koneksi.prepareStatement("select sum(opname.real),(opname.real*opname.h_beli) from opname where opname.kode_brng=? and opname.tanggal=?");
-//                    try {
-//                        ps2.setString(1,rs.getString(1));
-//                        ps2.setString(2,tglopname);
-//                        rs2=ps2.executeQuery();
-//                        if(rs2.next()){
-//                            stokawal=rs2.getDouble(1);
-//                            totalstokawal=rs2.getDouble(2);
-//                        }
-//                    } catch (Exception e) {
-//                        System.out.println("Note : "+e);
-//                    } finally{
-//                        if(rs2!=null){
-//                            rs2.close();
-//                        }
-//                        if(ps2!=null){
-//                            ps2.close();
-//                        }
-//                    } 
-//                    
-//                    ps2=koneksi.prepareStatement("select count(opname.real) from opname where opname.kode_brng=? and opname.tanggal=?");
-//                    try {
-//                        ps2.setString(1,rs.getString(1));
-//                        ps2.setString(2,tglopname);
-//                        rs2=ps2.executeQuery();
-//                        if(rs2.next()){
-//                            rowstokawal=rs2.getDouble(1);
-//                        }
-//                    } catch (Exception e) {
-//                        System.out.println("Note : "+e);
-//                    } finally{
-//                        if(rs2!=null){
-//                            rs2.close();
-//                        }
-//                        if(ps2!=null){
-//                            ps2.close();
-//                        }
-//                    }
-//                    
-//                    ps2=koneksi.prepareStatement("select sum(mutasibarang.jml), sum(mutasibarang.jml*mutasibarang.harga) "+
-//                        " from mutasibarang where mutasibarang.kode_brng=? and mutasibarang.tanggal between ? and ?");
-//                    try {
-//                        ps2.setString(1,rs.getString(1));
-//                        ps2.setString(2,tglopname+" 00:00:00");
-//                        ps2.setString(3,Valid.SetTgl(Tgl2.getSelectedItem()+"")+" 23:59:59");
-//                        rs2=ps2.executeQuery();
-//                        if(rs2.next()){                    
-//                            jumlahmutasimasuk=rs2.getDouble(1);
-//                        }
-//                    } catch (Exception e) {
-//                        System.out.println("Notifikas Mutasi Masuk : "+e);
-//                    } finally{
-//                        if(rs2!=null){
-//                            rs2.close();
-//                        }
-//                        if(ps2!=null){
-//                            ps2.close();
-//                        }
-//                    }
-//                    
-//                    ps2=koneksi.prepareStatement("select sum(mutasibarang.jml), sum(mutasibarang.jml*mutasibarang.harga) "+
-//                        " from mutasibarang where mutasibarang.kode_brng=? and mutasibarang.tanggal between ? and ?");
-//                    try {
-//                        ps2.setString(1,rs.getString(1));
-//                        ps2.setString(2,tglopname+" 00:00:00");
-//                        ps2.setString(3,Valid.SetTgl(Tgl2.getSelectedItem()+"")+" 23:59:59");
-//                        rs2=ps2.executeQuery();
-//                        if(rs2.next()){                    
-//                            jumlahmutasikeluar=rs2.getDouble(1);
-//                        }
-//                    } catch (Exception e) {
-//                        System.out.println("Notifikas Mutasi Keluar : "+e);
-//                    } finally{
-//                        if(rs2!=null){
-//                            rs2.close();
-//                        }
-//                        if(ps2!=null){
-//                            ps2.close();
-//                        }
-//                    }
-//
-//                    if((jumlahbeli>0)||(jumlahpesan>0)||(jumlahjual>0)||(jumlahpasin>0)||(jumlahpiutang>0)||(jumlahhibah>0)||
-//                            (jumlahutd>0)||(jumlahkeluar>0)||(jumlahretbeli>0)||(jumlahretjual>0)||(jumlahretpiut>0)||(stok>0)||(jumlahrespulang>0)){
-//                        if(rowstokawal<=0){
-//                            stokawal=stok-jumlahbeli-jumlahpesan-jumlahmutasimasuk+jumlahmutasikeluar+jumlahjual+jumlahpasin+jumlahpiutang-jumlahhibah+jumlahretbeli-jumlahretjual-jumlahretpiut+jumlahutd+jumlahkeluar+jumlahrespulang;
-//                            stokakhir=stok;
-//                            totalstokawal=totalstok-totalbeli-totalpesan-totalmutasimasuk+totalmutasikeluar+totaljual+totalpasin+totalpiutang-totalhibah+totalretbeli-totalretjual-totalretpiut+totalutd+totalkeluar+totalrespulang;
-//                            totalstokakhir=totalstok;
-//                        }else{
-//                            stokakhir=stokawal+jumlahbeli+jumlahpesan+jumlahmutasimasuk-jumlahmutasikeluar-jumlahjual-jumlahpasin-jumlahpiutang+jumlahhibah-jumlahretbeli+jumlahretjual+jumlahretpiut-jumlahutd-jumlahkeluar-jumlahrespulang;
-//                            totalstokakhir=stokakhir*harga;
-//                        }
-//                        int no=1;
-//                        tabMode.addRow(new Object[]{
-//                            no,rs.getString("kode_brng"),rs.getString("nama_brng"),rs.getString("satuan"),rs.getString("kategori"),Valid.SetAngka(totalstokawal),
-//                            Valid.SetAngka(jumlahbeli+jumlahpesan+jumlahmutasimasuk+jumlahretjual+jumlahretpiut+jumlahhibah),
-//                            Valid.SetAngka(jumlahjual+jumlahpasin+jumlahrespulang+jumlahmutasikeluar+jumlahutd+jumlahkeluar+jumlahpiutang+jumlahretbeli),
-//                            Valid.SetAngka(stokakhir)
-////                                ,Valid.SetAngka(totalstokakhir)
-//                        }); 
-//                        ttltotaljual=ttltotaljual+totaljual;
-//                        ttltotalbeli=ttltotalbeli+totalbeli;
-//                        ttltotalpesan=ttltotalpesan+totalpesan;
-//                        ttltotalpiutang=ttltotalpiutang+totalpiutang;
-//                        ttltotalutd=ttltotalutd+totalutd;
-//                        ttltotalkeluar=ttltotalkeluar+totalkeluar;
-//                        ttltotalmutasikeluar=ttltotalmutasikeluar+totalmutasikeluar;
-//                        ttltotalmutasimasuk=ttltotalmutasimasuk+totalmutasimasuk;
-//                        ttltotalretbeli=ttltotalretbeli+totalretbeli;
-//                        ttltotalretjual=ttltotalretjual+totalretjual;
-//                        ttltotalretpiut=ttltotalretpiut+totalretpiut;
-//                        ttltotalpasin=ttltotalpasin+totalpasin;
-//                        ttltotalrespulang=ttltotalrespulang+totalrespulang;
-//                        ttltotalhibah=ttltotalhibah+totalhibah;
-//                        ttltotalstok=ttltotalstok+totalstok;
-//                        ttltotalstokawal=ttltotalstokawal+totalstokawal;
-//                        ttltotalstokakhir=ttltotalstokakhir+totalstokakhir;
-//                        no++;
-//                    }
-//                }   
-//            } catch (Exception e) {
-//                System.out.println("Note : "+e);
-//            } finally{
-//                if(rs!=null){
-//                    rs.close();
-//                }
-//                if(ps!=null){
-//                    ps.close();
-//                }
-//            }
-////            tabMode.addRow(new Object[]{
-////                "<>>","Total :","","","",Valid.SetAngka(ttltotalstokawal),"",Valid.SetAngka(ttltotalbeli),"",Valid.SetAngka(ttltotalpesan),"",Valid.SetAngka(ttltotaljual),
-////                "",Valid.SetAngka(ttltotalpasin),"",Valid.SetAngka(ttltotalpiutang),"",Valid.SetAngka(ttltotalretbeli),"",Valid.SetAngka(ttltotalretjual),
-////                "",Valid.SetAngka(ttltotalretpiut),"",Valid.SetAngka(ttltotalutd),"",Valid.SetAngka(ttltotalkeluar),"",Valid.SetAngka(ttltotalrespulang),
-////                "",Valid.SetAngka(ttltotalmutasimasuk),"",Valid.SetAngka(ttltotalmutasikeluar),"",Valid.SetAngka(ttltotalhibah),"",Valid.SetAngka(ttltotalstokakhir)
-////            }); 
-//            this.setCursor(Cursor.getDefaultCursor());
-//        }catch(Exception e){
-//            System.out.println("Notifikasi : "+e);
-//        }
-//    }
-    
-    private void prosesCari2(String lokasi) {
-       this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-       Valid.tabelKosong(tabMode);      
-       try{   
-            ttltotaljual=0;ttltotalbeli=0;ttltotalpesan=0;ttltotalpiutang=0;ttltotalutd=0;ttltotalkeluar=0;ttltotalmutasikeluar=0;
-            ttltotalmutasimasuk=0;ttltotalretbeli=0;ttltotalretjual=0;ttltotalretpiut=0;ttltotalpasin=0;ttltotalrespulang=0;
-            ttltotalhibah=0;ttltotalstok=0;ttltotalstokawal=0;ttltotalstokakhir=0;
-            ps=koneksi.prepareStatement(
-                    "select databarang.kode_brng,databarang.nama_brng,kodesatuan.satuan,jenis.nama as kategori,databarang.dasar as hargadasar "+
+    private void prosesCari() {
+        if(KdGudang.getText().equals("")){
+            JOptionPane.showMessageDialog(null,"Silahkan Pilih Lokasi...!");
+        }else{
+            this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+            Valid.tabelKosong(tabMode);      
+            try{   
+                ttltotaljual=0;ttltotalbeli=0;ttltotalpesan=0;ttltotalpiutang=0;ttltotalutd=0;ttltotalkeluar=0;ttltotalmutasikeluar=0;
+                ttltotalmutasimasuk=0;ttltotalretbeli=0;ttltotalretjual=0;ttltotalretpiut=0;ttltotalpasin=0;ttltotalrespulang=0;
+                ttltotalhibah=0;ttltotalstokawal=0;ttltotalstokakhir=0;
+                ps=koneksi.prepareStatement(
+                    "select databarang.kode_brng,databarang.nama_brng,kodesatuan.satuan,databarang."+hppfarmasi+" as harga "+
                     "from databarang inner join kodesatuan on databarang.kode_sat=kodesatuan.kode_sat "+
                     "inner join jenis on databarang.kdjns=jenis.kdjns "+
                     "inner join golongan_barang on databarang.kode_golongan=golongan_barang.kode "+
                     "inner join kategori_barang on databarang.kode_kategori=kategori_barang.kode where "+
                     "jenis.nama like ? and kategori_barang.nama like ? and golongan_barang.nama like ? and "+
                     "(databarang.kode_brng like ? or databarang.nama_brng like ?) order by databarang.kode_brng");
-            try {
-                ps.setString(1,"%"+nmjns.getText().trim()+"%");
-                ps.setString(2,"%"+nmkategori.getText().trim()+"%");
-                ps.setString(3,"%"+nmgolongan.getText().trim()+"%");
-                ps.setString(4,"%"+TCari.getText().trim()+"%");
-                ps.setString(5,"%"+TCari.getText().trim()+"%");
-                rs=ps.executeQuery(); 
-                
-//                if(aktifkanbatch.equals("yes")){
-//                    qrystok="select sum(gudangbarang.stok),(sum(gudangbarang.stok)*databarang."+hppfarmasi+") as aset,databarang."+hppfarmasi+" as harga "+
-//                            "from gudangbarang inner join databarang on gudangbarang.kode_brng=databarang.kode_brng "+
-//                            "where gudangbarang.kode_brng=? and gudangbarang.kd_bangsal=? and gudangbarang.no_batch<>'' and gudangbarang.no_faktur<>''";
-//                }else{
-//                    qrystok="select sum(gudangbarang.stok),(sum(gudangbarang.stok)*databarang."+hppfarmasi+") as aset,databarang."+hppfarmasi+" as harga "+
-//                            "from gudangbarang inner join databarang on gudangbarang.kode_brng=databarang.kode_brng "+
-//                            "where gudangbarang.kode_brng=? and gudangbarang.kd_bangsal=? and gudangbarang.no_batch='' and gudangbarang.no_faktur=''";
-//                }
-                qrystok="select sum(gudangbarang.stok),(sum(gudangbarang.stok)*databarang."+hppfarmasi+") as aset,databarang."+hppfarmasi+" as harga "+
-                            "from gudangbarang inner join databarang on gudangbarang.kode_brng=databarang.kode_brng "+
-                            "where gudangbarang.kode_brng=? and gudangbarang.kd_bangsal=?";
-                
-                
-                while(rs.next()){
-                    jumlahjual=0;jumlahbeli=0;jumlahpiutang=0;jumlahpesan=0;jumlahretbeli=0;rowstokawal=0;
-                    jumlahretjual=0;jumlahretpiut=0;jumlahpasin=0;stok=0;stokawal=0;jumlahutd=0;
-                    jumlahkeluar=0;jumlahrespulang=0;jumlahmutasimasuk=0;jumlahmutasikeluar=0;
-                    jumlahhibah=0;tglopname="0000-00-00";totaljual=0;totalbeli=0;totalpesan=0;
-                    totalpiutang=0;totalutd=0;totalkeluar=0;totalmutasikeluar=0;
-                    totalmutasimasuk=0;totalretbeli=0;totalretjual=0;totalretpiut=0;totalpasin=0;totalrespulang=0;
-                    totalhibah=0;totalstok=0;totalstokawal=0;totalstokakhir=0;harga=0;
-                    tglopname=Sequel.cariIsi("select opname.tanggal from opname where opname.tanggal between '"+Valid.SetTgl(Tgl1.getSelectedItem()+"")+"' and '"+Valid.SetTgl(Tgl2.getSelectedItem()+"")+"' and opname.kode_brng='"+rs.getString(1)+"' and opname.kd_bangsal='"+lokasi+"'  order by opname.tanggal asc limit 1");
+                try {
+                    ps.setString(1,"%"+nmjns.getText().trim()+"%");
+                    ps.setString(2,"%"+nmkategori.getText().trim()+"%");
+                    ps.setString(3,"%"+nmgolongan.getText().trim()+"%");
+                    ps.setString(4,"%"+TCari.getText().trim()+"%");
+                    ps.setString(5,"%"+TCari.getText().trim()+"%");
+                    rs=ps.executeQuery();
+                    while(rs.next()){
+                        ps2=koneksi.prepareStatement(
+                            "select gudangbarang.no_batch,gudangbarang.no_faktur from gudangbarang where gudangbarang.kode_brng=? and gudangbarang.kd_bangsal=? order by gudangbarang.no_faktur,gudangbarang.no_batch");
+                        try {
+                            ps2.setString(1,rs.getString("kode_brng"));
+                            ps2.setString(2,KdGudang.getText());
+                            rs2=ps2.executeQuery();
+                            while(rs2.next()){
+                                jumlahjual=0;jumlahbeli=0;jumlahpiutang=0;jumlahpesan=0;jumlahretbeli=0;
+                                jumlahretjual=0;jumlahretpiut=0;jumlahpasin=0;stokawal=0;jumlahutd=0;stokakhir=0;
+                                jumlahkeluar=0;jumlahrespulang=0;jumlahmutasimasuk=0;jumlahmutasikeluar=0;
+                                jumlahhibah=0;totaljual=0;totalbeli=0;totalpesan=0;totalpiutang=0;totalutd=0;totalkeluar=0;
+                                totalmutasikeluar=0;totalmutasimasuk=0;totalretbeli=0;totalretjual=0;totalretpiut=0;
+                                totalpasin=0;totalrespulang=0;totalhibah=0;totalstokawal=0;totalstokakhir=0;harga=0;
+                                tglopname=Valid.SetTgl(Tgl1.getSelectedItem()+"");
+                                
+                                ps3=koneksi.prepareStatement(
+                                    "select riwayat_barang_medis.stok_akhir,riwayat_barang_medis.tanggal,riwayat_barang_medis.jam from riwayat_barang_medis where riwayat_barang_medis.tanggal < ? and "+
+                                    "riwayat_barang_medis.kode_brng=? and riwayat_barang_medis.kd_bangsal=? and riwayat_barang_medis.no_batch=? and riwayat_barang_medis.no_faktur=? "+
+                                    "order by concat(riwayat_barang_medis.tanggal,' ',riwayat_barang_medis.jam) desc limit 1");
+                                try {
+                                    ps3.setString(1,Valid.SetTgl(Tgl1.getSelectedItem()+""));
+                                    ps3.setString(2,rs.getString("kode_brng"));
+                                    ps3.setString(3,KdGudang.getText());
+                                    ps3.setString(4,rs2.getString("no_batch"));
+                                    ps3.setString(5,rs2.getString("no_faktur"));
+                                    rs3=ps3.executeQuery();
+                                    if(rs3.next()){
+                                        tglopname=rs3.getString("tanggal")+" "+rs3.getString("jam");
+                                        stokawal=rs3.getDouble("stok_akhir");
+                                    }
+                                } catch (Exception e) {
+                                    System.out.println("Note : "+e);
+                                } finally{
+                                    if(rs3!=null){
+                                        rs3.close();
+                                    }
+                                    if(ps3!=null){
+                                        ps3.close();
+                                    }
+                                }
+                                
+                                harga=Sequel.cariIsiAngka("select data_batch."+hppfarmasi+" from data_batch where data_batch.kode_brng='"+rs.getString("kode_brng")+"' and data_batch.no_batch='"+rs2.getString("no_batch")+"' and data_batch.no_faktur='"+rs2.getString("no_faktur")+"' ");
+                                if(harga<=0){
+                                    harga=rs.getDouble("harga");
+                                }
+                                
+                                if(tampilmin.equals("ya")){
+                                    totalstokawal=harga*stokawal;
+                                }else{
+                                    if(stokawal>0){
+                                        totalstokawal=harga*stokawal;
+                                    }else{
+                                        totalstokawal=0;
+                                    }
+                                }
+                                
+                                //pembelian 
+                                ps3=koneksi.prepareStatement(
+                                    "select sum(detailbeli.jumlah2),sum(detailbeli.total) from pembelian inner join detailbeli on pembelian.no_faktur=detailbeli.no_faktur "+
+                                    "where detailbeli.kode_brng=? and detailbeli.no_batch=? and detailbeli.no_faktur=? and pembelian.tgl_beli between ? and ? and pembelian.kd_bangsal=?");
+                                try {
+                                    ps3.setString(1,rs.getString("kode_brng"));
+                                    ps3.setString(2,rs2.getString("no_batch"));
+                                    ps3.setString(3,rs2.getString("no_faktur"));
+                                    ps3.setString(4,tglopname);
+                                    ps3.setString(5,Valid.SetTgl(Tgl2.getSelectedItem()+""));
+                                    ps3.setString(6,KdGudang.getText());
+                                    rs3=ps3.executeQuery();
+                                    if(rs3.next()){                    
+                                        jumlahbeli=rs3.getDouble(1);
+                                        if(tarifdasar.equals("ya")){
+                                            totalbeli=jumlahbeli*harga;
+                                        }else{
+                                            totalbeli=rs3.getDouble(2);
+                                        }   
+                                    }
+                                } catch (Exception e) {
+                                    System.out.println("Note : "+e);
+                                } finally{
+                                    if(rs3!=null){
+                                        rs3.close();
+                                    }
+                                    if(ps3!=null){
+                                        ps3.close();
+                                    }
+                                }
+                                
+                                //pemesanan 
+                                ps3=koneksi.prepareStatement(
+                                    "select sum(detailpesan.jumlah2),sum(detailpesan.total) from pemesanan inner join detailpesan on pemesanan.no_faktur=detailpesan.no_faktur "+
+                                    "where detailpesan.kode_brng=? and detailpesan.no_batch=? and detailpesan.no_faktur=? and pemesanan.tgl_pesan between ? and ? and pemesanan.kd_bangsal=?");
+                                try {
+                                    ps3.setString(1,rs.getString("kode_brng"));
+                                    ps3.setString(2,rs2.getString("no_batch"));
+                                    ps3.setString(3,rs2.getString("no_faktur"));
+                                    ps3.setString(4,tglopname);
+                                    ps3.setString(5,Valid.SetTgl(Tgl2.getSelectedItem()+""));
+                                    ps3.setString(6,KdGudang.getText());
+                                    rs3=ps3.executeQuery();
+                                    if(rs3.next()){                    
+                                        jumlahpesan=rs3.getDouble(1);
+                                        if(tarifdasar.equals("ya")){
+                                            totalpesan=jumlahpesan*harga;
+                                        }else{
+                                            totalpesan=rs3.getDouble(2);
+                                        }
+                                    }
+                                } catch (Exception e) {
+                                    System.out.println("Note : "+e);
+                                } finally{
+                                    if(rs3!=null){
+                                        rs3.close();
+                                    }
+                                    if(ps3!=null){
+                                        ps3.close();
+                                    }
+                                }
+                                
+                                //penjualan
+                                ps3=koneksi.prepareStatement(
+                                    "select sum(detailjual.jumlah),sum(detailjual.total) from penjualan inner join detailjual on penjualan.nota_jual=detailjual.nota_jual "+
+                                    "where penjualan.status='Sudah Dibayar' and detailjual.kode_brng=? and detailjual.no_batch=? and detailjual.no_faktur=? and "+
+                                    "penjualan.tgl_jual between ? and ? and penjualan.kd_bangsal=?");
+                                try {
+                                    ps3.setString(1,rs.getString("kode_brng"));
+                                    ps3.setString(2,rs2.getString("no_batch"));
+                                    ps3.setString(3,rs2.getString("no_faktur"));
+                                    ps3.setString(4,tglopname);
+                                    ps3.setString(5,Valid.SetTgl(Tgl2.getSelectedItem()+""));
+                                    ps3.setString(6,KdGudang.getText());
+                                    rs3=ps3.executeQuery();
+                                    if(rs3.next()){                    
+                                        jumlahjual=rs3.getDouble(1);
+                                        if(tarifdasar.equals("ya")){
+                                            totaljual=jumlahjual*harga;
+                                        }else{
+                                            totaljual=rs3.getDouble(2);
+                                        }
+                                    }
+                                } catch (Exception e) {
+                                    System.out.println("Note : "+e);
+                                } finally{
+                                    if(rs3!=null){
+                                        rs3.close();
+                                    }
+                                    if(ps3!=null){
+                                        ps3.close();
+                                    }
+                                } 
+                                
+                                //beri obat
+                                ps3=koneksi.prepareStatement(
+                                    "select sum(detail_pemberian_obat.jml) as jumlah,(sum(detail_pemberian_obat.total)-sum(detail_pemberian_obat.embalase+detail_pemberian_obat.tuslah)) as jumpas "+
+                                    "from detail_pemberian_obat where detail_pemberian_obat.kode_brng=? and detail_pemberian_obat.no_batch=? and detail_pemberian_obat.no_faktur=? and "+
+                                    "detail_pemberian_obat.tgl_perawatan between ? and ? and detail_pemberian_obat.kd_bangsal=?");            
+                                try {
+                                    ps3.setString(1,rs.getString("kode_brng"));
+                                    ps3.setString(2,rs2.getString("no_batch"));
+                                    ps3.setString(3,rs2.getString("no_faktur"));
+                                    ps3.setString(4,tglopname);
+                                    ps3.setString(5,Valid.SetTgl(Tgl2.getSelectedItem()+""));
+                                    ps3.setString(6,KdGudang.getText());
+                                    rs3=ps3.executeQuery();
+                                    if(rs3.next()){                    
+                                        jumlahpasin=rs3.getDouble(1);
+                                        if(tarifdasar.equals("ya")){
+                                            totalpasin=jumlahpasin*harga;
+                                        }else{
+                                            totalpasin=rs3.getDouble(2);
+                                        }
+                                    }
+                                } catch (Exception e) {
+                                    System.out.println("Note : "+e);
+                                } finally{
+                                    if(rs3!=null){
+                                        rs3.close();
+                                    }
+                                    if(ps3!=null){
+                                        ps3.close();
+                                    }
+                                }
+                                
+                                //piutang 
+                                ps3=koneksi.prepareStatement(
+                                    "select sum(detailpiutang.jumlah),sum(detailpiutang.total) from piutang inner join detailpiutang on piutang.nota_piutang=detailpiutang.nota_piutang "+
+                                    "where detailpiutang.kode_brng=? and detailpiutang.no_batch=? and detailpiutang.no_faktur=? and piutang.tgl_piutang between ? and ? and piutang.kd_bangsal=?");            
+                                try {
+                                    ps3.setString(1,rs.getString("kode_brng"));
+                                    ps3.setString(2,rs2.getString("no_batch"));
+                                    ps3.setString(3,rs2.getString("no_faktur"));
+                                    ps3.setString(4,tglopname);
+                                    ps3.setString(5,Valid.SetTgl(Tgl2.getSelectedItem()+""));
+                                    ps3.setString(6,KdGudang.getText());
+                                    rs3=ps3.executeQuery();
+                                    if(rs3.next()){                    
+                                        jumlahpiutang=rs3.getDouble(1);
+                                        if(tarifdasar.equals("ya")){
+                                            totalpiutang=jumlahpiutang*harga;
+                                        }else{
+                                            totalpiutang=rs3.getDouble(2);
+                                        }
+                                    }
+                                } catch (Exception e) {
+                                    System.out.println("Note : "+e);
+                                } finally{
+                                    if(rs3!=null){
+                                        rs3.close();
+                                    }
+                                    if(ps3!=null){
+                                        ps3.close();
+                                    }
+                                }
+                                
+                                //returbeli
+                                ps3=koneksi.prepareStatement(
+                                    "select sum(detreturbeli.jml_retur2), sum(detreturbeli.total) from returbeli inner join detreturbeli on returbeli.no_retur_beli=detreturbeli.no_retur_beli "+
+                                    "where detreturbeli.kode_brng=? and detreturbeli.no_batch=? and detreturbeli.no_faktur=? and returbeli.tgl_retur between ? and ? and returbeli.kd_bangsal=?");            
+                                try {
+                                    ps3.setString(1,rs.getString("kode_brng"));
+                                    ps3.setString(2,rs2.getString("no_batch"));
+                                    ps3.setString(3,rs2.getString("no_faktur"));
+                                    ps3.setString(4,tglopname);
+                                    ps3.setString(5,Valid.SetTgl(Tgl2.getSelectedItem()+""));
+                                    ps3.setString(6,KdGudang.getText());
+                                    rs3=ps3.executeQuery();
+                                    if(rs3.next()){                    
+                                        jumlahretbeli=rs3.getDouble(1);
+                                        if(tarifdasar.equals("ya")){
+                                            totalretbeli=jumlahretbeli*harga;
+                                        }else{
+                                            totalretbeli=rs3.getDouble(2);
+                                        }
+                                    }
+                                } catch (Exception e) {
+                                    System.out.println("Note : "+e);
+                                } finally{
+                                    if(rs3!=null){
+                                        rs3.close();
+                                    }
+                                    if(ps3!=null){
+                                        ps3.close();
+                                    }
+                                }
+                                
+                                //returjual
+                                ps3=koneksi.prepareStatement(
+                                    "select sum(detreturjual.jml_retur),sum(detreturjual.subtotal) from returjual inner join detreturjual on returjual.no_retur_jual=detreturjual.no_retur_jual "+
+                                    "where detreturjual.kode_brng=? and detreturjual.no_batch=? and detreturjual.no_faktur=? and returjual.tgl_retur between ? and ? and returjual.kd_bangsal=?");            
+                                try {
+                                    ps3.setString(1,rs.getString("kode_brng"));
+                                    ps3.setString(2,rs2.getString("no_batch"));
+                                    ps3.setString(3,rs2.getString("no_faktur"));
+                                    ps3.setString(4,tglopname);
+                                    ps3.setString(5,Valid.SetTgl(Tgl2.getSelectedItem()+""));
+                                    ps3.setString(6,KdGudang.getText());
+                                    rs3=ps3.executeQuery();
+                                    if(rs3.next()){                    
+                                        jumlahretjual=rs3.getDouble(1);
+                                        if(tarifdasar.equals("ya")){
+                                            totalretjual=jumlahretjual*harga;
+                                        }else{
+                                            totalretjual=rs3.getDouble(2);
+                                        }
+                                    } 
+                                } catch (Exception e) {
+                                    System.out.println("Note : "+e);
+                                } finally{
+                                    if(rs3!=null){
+                                        rs3.close();
+                                    }
+                                    if(ps3!=null){
+                                        ps3.close();
+                                    }
+                                }
+                                
+                                //retur piutang
+                                ps3=koneksi.prepareStatement(
+                                    "select sum(detreturpiutang.jml_retur),sum(detreturpiutang.subtotal) from returpiutang inner join detreturpiutang on returpiutang.no_retur_piutang=detreturpiutang.no_retur_piutang "+
+                                    "where detreturpiutang.kode_brng=? and detreturpiutang.no_batch=? and detreturpiutang.no_faktur=? and returpiutang.tgl_retur between ? and ? and returpiutang.kd_bangsal=?");            
+                                try {
+                                    ps3.setString(1,rs.getString("kode_brng"));
+                                    ps3.setString(2,rs2.getString("no_batch"));
+                                    ps3.setString(3,rs2.getString("no_faktur"));
+                                    ps3.setString(4,tglopname);
+                                    ps3.setString(5,Valid.SetTgl(Tgl2.getSelectedItem()+""));
+                                    ps3.setString(6,KdGudang.getText());
+                                    rs3=ps3.executeQuery();
+                                    if(rs3.next()){                    
+                                        jumlahretpiut=rs3.getDouble(1);
+                                        if(tarifdasar.equals("ya")){
+                                            totalretpiut=jumlahretpiut*harga;
+                                        }else{
+                                            totalretpiut=rs3.getDouble(2);
+                                        }
+                                    }
+                                } catch (Exception e) {
+                                    System.out.println("Note : "+e);
+                                } finally{
+                                    if(rs3!=null){
+                                        rs3.close();
+                                    }
+                                    if(ps3!=null){
+                                        ps3.close();
+                                    }
+                                }
+                                
+                                //utd
+                                ps3=koneksi.prepareStatement(
+                                    "select sum(utd_pengambilan_medis.jml) as jumlah,sum(utd_pengambilan_medis.total) as jumpas from utd_pengambilan_medis "+
+                                    "where utd_pengambilan_medis.kode_brng=? and utd_pengambilan_medis.no_batch=? and utd_pengambilan_medis.no_faktur=? and "+
+                                    "utd_pengambilan_medis.tanggal between ? and ? and utd_pengambilan_medis.kd_bangsal_dr=?");            
+                                try {
+                                    ps3.setString(1,rs.getString("kode_brng"));
+                                    ps3.setString(2,rs2.getString("no_batch"));
+                                    ps3.setString(3,rs2.getString("no_faktur"));
+                                    ps3.setString(4,tglopname);
+                                    ps3.setString(5,Valid.SetTgl(Tgl2.getSelectedItem()+""));
+                                    ps3.setString(6,KdGudang.getText());
+                                    rs3=ps3.executeQuery();
+                                    if(rs3.next()){                    
+                                        jumlahutd=rs3.getDouble(1);
+                                        if(tarifdasar.equals("ya")){
+                                            totalutd=jumlahutd*harga;
+                                        }else{
+                                            totalutd=rs3.getDouble(2);
+                                        }
+                                    }
+                                } catch (Exception e) {
+                                    System.out.println("Note : "+e);
+                                } finally{
+                                    if(rs3!=null){
+                                        rs3.close();
+                                    }
+                                    if(ps3!=null){
+                                        ps3.close();
+                                    }
+                                }
+                                
+                                //stok keluar
+                                ps3=koneksi.prepareStatement(
+                                    "select sum(detail_pengeluaran_obat_bhp.jumlah),sum(detail_pengeluaran_obat_bhp.total) from pengeluaran_obat_bhp inner join detail_pengeluaran_obat_bhp on pengeluaran_obat_bhp.no_keluar=detail_pengeluaran_obat_bhp.no_keluar "+
+                                    " where detail_pengeluaran_obat_bhp.kode_brng=? and detail_pengeluaran_obat_bhp.no_batch=? and detail_pengeluaran_obat_bhp.no_faktur=? and pengeluaran_obat_bhp.tanggal between ? and ? and pengeluaran_obat_bhp.kd_bangsal=?");
+                                try {
+                                    ps3.setString(1,rs.getString("kode_brng"));
+                                    ps3.setString(2,rs2.getString("no_batch"));
+                                    ps3.setString(3,rs2.getString("no_faktur"));
+                                    ps3.setString(4,tglopname);
+                                    ps3.setString(5,Valid.SetTgl(Tgl2.getSelectedItem()+""));
+                                    ps3.setString(6,KdGudang.getText());
+                                    rs3=ps3.executeQuery();
+                                    if(rs3.next()){                    
+                                        jumlahkeluar=rs3.getDouble(1);
+                                        if(tarifdasar.equals("ya")){
+                                            totalkeluar=jumlahkeluar*harga;
+                                        }else{
+                                            totalkeluar=rs3.getDouble(2);
+                                        }
+                                    }
+                                } catch (Exception e) {
+                                    System.out.println("Note : "+e);
+                                } finally{
+                                    if(rs3!=null){
+                                        rs3.close();
+                                    }
+                                    if(ps3!=null){
+                                        ps3.close();
+                                    }
+                                }  
+                                
+                                //resep pulang
+                                ps3=koneksi.prepareStatement(
+                                    "select sum(resep_pulang.jml_barang),sum(resep_pulang.total) from resep_pulang where resep_pulang.kode_brng=? and resep_pulang.no_batch=? and resep_pulang.no_faktur=? and resep_pulang.tanggal between ? and ? and resep_pulang.kd_bangsal=?");
+                                try {
+                                    ps3.setString(1,rs.getString("kode_brng"));
+                                    ps3.setString(2,rs2.getString("no_batch"));
+                                    ps3.setString(3,rs2.getString("no_faktur"));
+                                    ps3.setString(4,tglopname);
+                                    ps3.setString(5,Valid.SetTgl(Tgl2.getSelectedItem()+""));
+                                    ps3.setString(6,KdGudang.getText());
+                                    rs3=ps3.executeQuery();
+                                    if(rs3.next()){                    
+                                        jumlahrespulang=rs3.getDouble(1);
+                                        if(tarifdasar.equals("ya")){
+                                            totalrespulang=jumlahrespulang*harga;
+                                        }else{
+                                            totalrespulang=rs3.getDouble(2);
+                                        }
+                                    }
+                                } catch (Exception e) {
+                                    System.out.println("Notifikas Resep Pulang : "+e);
+                                } finally{
+                                    if(rs3!=null){
+                                        rs3.close();
+                                    }
+                                    if(ps3!=null){
+                                        ps3.close();
+                                    }
+                                }
+                                
+                                //mutasi
+                                ps3=koneksi.prepareStatement(
+                                    "select sum(mutasibarang.jml),sum(mutasibarang.jml*mutasibarang.harga) from mutasibarang where mutasibarang.kode_brng=? and mutasibarang.no_batch=? and mutasibarang.no_faktur=? and mutasibarang.tanggal between ? and ? and mutasibarang.kd_bangsalke=?");
+                                try {
+                                    ps3.setString(1,rs.getString("kode_brng"));
+                                    ps3.setString(2,rs2.getString("no_batch"));
+                                    ps3.setString(3,rs2.getString("no_faktur"));
+                                    ps3.setString(4,tglopname);
+                                    ps3.setString(5,Valid.SetTgl(Tgl2.getSelectedItem()+"")+" 23:59:59");
+                                    ps3.setString(6,KdGudang.getText());
+                                    rs3=ps3.executeQuery();
+                                    if(rs3.next()){                    
+                                        jumlahmutasimasuk=rs3.getDouble(1);
+                                        if(tarifdasar.equals("ya")){
+                                            totalmutasimasuk=jumlahmutasimasuk*harga;
+                                        }else{
+                                            totalmutasimasuk=rs3.getDouble(2);
+                                        }
+                                    }
+                                } catch (Exception e) {
+                                    System.out.println("Notifikas Mutasi Masuk : "+e);
+                                } finally{
+                                    if(rs3!=null){
+                                        rs3.close();
+                                    }
+                                    if(ps3!=null){
+                                        ps3.close();
+                                    }
+                                }
 
-                    if(tglopname.equals("")){
-                        tglopname=Valid.SetTgl(Tgl1.getSelectedItem()+"");
-                    }
-
-                    ps2=koneksi.prepareStatement(qrystok);
-                    try {
-                        ps2.setString(1,rs.getString(1));
-                        ps2.setString(2,lokasi);
-                        rs2=ps2.executeQuery();
-                        if(rs2.next()){
-                            stok=rs2.getDouble(1);
-                            totalstok=rs2.getDouble(2);
-                            harga=rs2.getDouble(3);
-                        } 
-                    } catch (Exception e) {
-                        System.out.println("Note : "+e);
-                    } finally{
-                        if(rs2!=null){
-                            rs2.close();
-                        }
-                        if(ps2!=null){
-                            ps2.close();
-                        }
-                    }
-                                       
-                    //pembelian 
-                    ps2=koneksi.prepareStatement("select sum(detailbeli.jumlah2), sum(detailbeli.total) "+
-                        " from pembelian inner join detailbeli "+
-                        " on pembelian.no_faktur=detailbeli.no_faktur "+
-                        " where detailbeli.kode_brng=? and pembelian.tgl_beli "+
-                        " between ? and ? and pembelian.kd_bangsal=?");
-                    try {
-                        ps2.setString(1,rs.getString(1));
-                        ps2.setString(2,tglopname);
-                        ps2.setString(3,Valid.SetTgl(Tgl2.getSelectedItem()+""));
-                        ps2.setString(4,lokasi);
-                        rs2=ps2.executeQuery();
-                        if(rs2.next()){                    
-                            jumlahbeli=rs2.getDouble(1);
-                            totalbeli=rs2.getDouble(2);
-                        }
-                    } catch (Exception e) {
-                        System.out.println("Note : "+e);
-                    } finally{
-                        if(rs2!=null){
-                            rs2.close();
-                        }
-                        if(ps2!=null){
-                            ps2.close();
-                        }
-                    }
-                        
-                    //pemesanan
-                    ps2=koneksi.prepareStatement("select sum(detailpesan.jumlah2), sum(detailpesan.total) "+
-                        " from pemesanan inner join detailpesan "+
-                        " on pemesanan.no_faktur=detailpesan.no_faktur "+
-                        " where detailpesan.kode_brng=? and pemesanan.tgl_pesan "+
-                        " between ? and ? and pemesanan.kd_bangsal=?");            
-                    try {
-                        ps2.setString(1,rs.getString(1));
-                        ps2.setString(2,tglopname);
-                        ps2.setString(3,Valid.SetTgl(Tgl2.getSelectedItem()+""));
-                        ps2.setString(4,lokasi);
-                        rs2=ps2.executeQuery();
-                        if(rs2.next()){                    
-                            jumlahpesan=rs2.getDouble(1);
-                            totalpesan=rs2.getDouble(2);
-                        }
-                    } catch (Exception e) {
-                        System.out.println("Note : "+e);
-                    } finally{
-                        if(rs2!=null){
-                            rs2.close();
-                        }
-                        if(ps2!=null){
-                            ps2.close();
-                        }
-                    }
-                        
-                    //penjualan
-                    ps2=koneksi.prepareStatement("select sum(detailjual.jumlah), sum(detailjual.total)  "+
-                        " from penjualan inner join detailjual "+
-                        " on penjualan.nota_jual=detailjual.nota_jual "+
-                        " where penjualan.status='Sudah Dibayar' and detailjual.kode_brng=? and "+
-                        " penjualan.tgl_jual between ? and ? and penjualan.kd_bangsal=?");
-                    try {
-                        ps2.setString(1,rs.getString(1));
-                        ps2.setString(2,tglopname);
-                        ps2.setString(3,Valid.SetTgl(Tgl2.getSelectedItem()+""));
-                        ps2.setString(4,lokasi);
-                        rs2=ps2.executeQuery();
-                        if(rs2.next()){                    
-                            jumlahjual=rs2.getDouble(1);
-                            totaljual=rs2.getDouble(2);
-                        }
-                    } catch (Exception e) {
-                        System.out.println("Note : "+e);
-                    } finally{
-                        if(rs2!=null){
-                            rs2.close();
-                        }
-                        if(ps2!=null){
-                            ps2.close();
-                        }
-                    }                        
-
-                    //piutang 
-                    ps2=koneksi.prepareStatement("select sum(detailpiutang.jumlah), sum(detailpiutang.total) "+
-                        " from piutang inner join detailpiutang "+
-                        " on piutang.nota_piutang=detailpiutang.nota_piutang "+
-                        " where detailpiutang.kode_brng=? and "+
-                        " piutang.tgl_piutang between ? and ? and piutang.kd_bangsal=?");            
-                    try {
-                        ps2.setString(1,rs.getString(1));
-                        ps2.setString(2,tglopname);
-                        ps2.setString(3,Valid.SetTgl(Tgl2.getSelectedItem()+""));
-                        ps2.setString(4,lokasi);
-                        rs2=ps2.executeQuery();
-                        if(rs2.next()){                    
-                            jumlahpiutang=rs2.getDouble(1);
-                            totalpiutang=rs2.getDouble(2);
-                        }
-                    } catch (Exception e) {
-                        System.out.println("Note : "+e);
-                    } finally{
-                        if(rs2!=null){
-                            rs2.close();
-                        }
-                        if(ps2!=null){
-                            ps2.close();
-                        }
-                    }                        
-
-                    //returbeli
-                    ps2=koneksi.prepareStatement("select sum(detreturbeli.jml_retur2), sum(detreturbeli.total) "+
-                        " from returbeli inner join detreturbeli "+
-                        " on returbeli.no_retur_beli=detreturbeli.no_retur_beli "+
-                        " where detreturbeli.kode_brng=? and "+
-                        " returbeli.tgl_retur between ? and ? and returbeli.kd_bangsal=?");            
-                    try {
-                        ps2.setString(1,rs.getString(1));
-                        ps2.setString(2,tglopname);
-                        ps2.setString(3,Valid.SetTgl(Tgl2.getSelectedItem()+""));
-                        ps2.setString(4,lokasi);
-                        rs2=ps2.executeQuery();
-                        if(rs2.next()){                    
-                            jumlahretbeli=rs2.getDouble(1);
-                            totalretbeli=rs2.getDouble(2);
-                        }
-                    } catch (Exception e) {
-                        System.out.println("Note : "+e);
-                    } finally{
-                        if(rs2!=null){
-                            rs2.close();
-                        }
-                        if(ps2!=null){
-                            ps2.close();
-                        }
-                    }
-                        
-
-                    //returjual
-                    ps2=koneksi.prepareStatement("select sum(detreturjual.jml_retur), sum(detreturjual.subtotal) "+
-                        " from returjual inner join detreturjual "+
-                        " on returjual.no_retur_jual=detreturjual.no_retur_jual "+
-                        " where detreturjual.kode_brng=? and "+
-                        " returjual.tgl_retur between ? and ? and returjual.kd_bangsal=?");            
-                    try {
-                        ps2.setString(1,rs.getString(1));
-                        ps2.setString(2,tglopname);
-                        ps2.setString(3,Valid.SetTgl(Tgl2.getSelectedItem()+""));
-                        ps2.setString(4,lokasi);
-                        rs2=ps2.executeQuery();
-                        if(rs2.next()){                    
-                            jumlahretjual=rs2.getDouble(1);
-                            totalretjual=rs2.getDouble(2);
-                        } 
-                    } catch (Exception e) {
-                        System.out.println("Note : "+e);
-                    } finally{
-                        if(rs2!=null){
-                            rs2.close();
-                        }
-                        if(ps2!=null){
-                            ps2.close();
-                        }
-                    }
-                                       
-                    ps2=koneksi.prepareStatement("select sum(detreturpiutang.jml_retur), sum(detreturpiutang.subtotal) "+
-                        " from returpiutang inner join detreturpiutang "+
-                        " on returpiutang.no_retur_piutang=detreturpiutang.no_retur_piutang "+
-                        " where detreturpiutang.kode_brng=? and "+
-                        " returpiutang.tgl_retur between ? and ? and returpiutang.kd_bangsal=?");            
-                    try {
-                        ps2.setString(1,rs.getString(1));
-                        ps2.setString(2,tglopname);
-                        ps2.setString(3,Valid.SetTgl(Tgl2.getSelectedItem()+""));
-                        ps2.setString(4,lokasi);
-                        rs2=ps2.executeQuery();
-                        if(rs2.next()){                    
-                            jumlahretpiut=rs2.getDouble(1);
-                            totalretpiut=rs2.getDouble(2);
-                        }
-                    } catch (Exception e) {
-                        System.out.println("Note : "+e);
-                    } finally{
-                        if(rs2!=null){
-                            rs2.close();
-                        }
-                        if(ps2!=null){
-                            ps2.close();
-                        }
-                    }  
+                                ps3=koneksi.prepareStatement(
+                                    "select sum(mutasibarang.jml), sum(mutasibarang.jml*mutasibarang.harga) from mutasibarang where mutasibarang.kode_brng=? and mutasibarang.no_batch=? and mutasibarang.no_faktur=? and mutasibarang.tanggal between ? and ? and mutasibarang.kd_bangsaldari=?");
+                                try {
+                                    ps3.setString(1,rs.getString("kode_brng"));
+                                    ps3.setString(2,rs2.getString("no_batch"));
+                                    ps3.setString(3,rs2.getString("no_faktur"));
+                                    ps3.setString(4,tglopname);
+//                                    ps3.setString(5,Valid.SetTgl(Tgl2.getSelectedItem()+""));
+                                    ps3.setString(5,Valid.SetTgl(Tgl2.getSelectedItem()+"")+" 23:59:59");
+                                    ps3.setString(6,KdGudang.getText());
+                                    rs3=ps3.executeQuery();
+                                    if(rs3.next()){                    
+                                        jumlahmutasikeluar=rs3.getDouble(1);
+                                        if(tarifdasar.equals("ya")){
+                                            totalmutasikeluar=jumlahmutasikeluar*harga;
+                                        }else{
+                                            totalmutasikeluar=rs3.getDouble(2);
+                                        }
+                                    }
+                                } catch (Exception e) {
+                                    System.out.println("Notifikas Mutasi Keluar : "+e);
+                                } finally{
+                                    if(rs3!=null){
+                                        rs3.close();
+                                    }
+                                    if(ps3!=null){
+                                        ps3.close();
+                                    }
+                                }
+                                
+                                //hibah
+                                ps3=koneksi.prepareStatement(
+                                    "select sum(detailhibah_obat_bhp.jumlah2),sum(detailhibah_obat_bhp.subtotaldiakui) from hibah_obat_bhp inner join detailhibah_obat_bhp on hibah_obat_bhp.no_hibah=detailhibah_obat_bhp.no_hibah "+
+                                    "where detailhibah_obat_bhp.kode_brng=? and detailhibah_obat_bhp.no_batch=? and detailhibah_obat_bhp.no_hibah=? and hibah_obat_bhp.tgl_hibah between ? and ? and hibah_obat_bhp.kd_bangsal=?");
+                                try {
+                                    ps3.setString(1,rs.getString("kode_brng"));
+                                    ps3.setString(2,rs2.getString("no_batch"));
+                                    ps3.setString(3,rs2.getString("no_faktur"));
+                                    ps3.setString(4,tglopname);
+                                    ps3.setString(5,Valid.SetTgl(Tgl2.getSelectedItem()+""));
+                                    ps3.setString(6,KdGudang.getText());
+                                    rs3=ps3.executeQuery();
+                                    if(rs3.next()){                    
+                                        jumlahhibah=rs3.getDouble(1);
+                                        if(tarifdasar.equals("ya")){
+                                            totalhibah=jumlahhibah*harga;
+                                        }else{
+                                            totalhibah=rs3.getDouble(2);
+                                        }
+                                    }
+                                } catch (Exception e) {
+                                    System.out.println("Note : "+e);
+                                } finally{
+                                    if(rs3!=null){
+                                        rs3.close();
+                                    }
+                                    if(ps3!=null){
+                                        ps3.close();
+                                    }
+                                }
+                                
+                                //stok akhir
+                                ps3=koneksi.prepareStatement(
+                                    "select riwayat_barang_medis.stok_akhir from riwayat_barang_medis where riwayat_barang_medis.tanggal < ? and "+
+                                    "riwayat_barang_medis.kode_brng=? and riwayat_barang_medis.kd_bangsal=? and riwayat_barang_medis.no_batch=? and riwayat_barang_medis.no_faktur=? "+
+                                    "order by concat(riwayat_barang_medis.tanggal,' ',riwayat_barang_medis.jam) desc limit 1");
+                                try {
+                                    ps3.setString(1,Valid.SetTgl(Tgl2.getSelectedItem()+"")+" 23:59:59");
+                                    ps3.setString(2,rs.getString("kode_brng"));
+                                    ps3.setString(3,KdGudang.getText());
+                                    ps3.setString(4,rs2.getString("no_batch"));
+                                    ps3.setString(5,rs2.getString("no_faktur"));
+                                    rs3=ps3.executeQuery();
+                                    if(rs3.next()){
+                                        stokakhir=rs3.getDouble("stok_akhir");
+                                    }
+                                } catch (Exception e) {
+                                    System.out.println("Note : "+e);
+                                } finally{
+                                    if(rs3!=null){
+                                        rs3.close();
+                                    }
+                                    if(ps3!=null){
+                                        ps3.close();
+                                    }
+                                }
+                                
+                                if(tampilmin.equals("ya")){
+                                    totalstokakhir=harga*stokakhir;
+                                }else{
+                                    if(stokakhir>0){
+                                        totalstokakhir=harga*stokakhir;
+                                    }else{
+                                        totalstokakhir=0;
+                                    }
+                                }
+                                    
                     
-                    ps2=koneksi.prepareStatement("select sum(detail_pemberian_obat.jml) as jumlah, "+
-                        "(sum(detail_pemberian_obat.total)-sum(detail_pemberian_obat.embalase+detail_pemberian_obat.tuslah)) as jumpas "+
-                        " from detail_pemberian_obat where detail_pemberian_obat.kode_brng=? and "+
-                        " detail_pemberian_obat.tgl_perawatan between ? and ? and detail_pemberian_obat.kd_bangsal=?");            
-                    try {
-                        ps2.setString(1,rs.getString(1));
-                        ps2.setString(2,tglopname);
-                        ps2.setString(3,Valid.SetTgl(Tgl2.getSelectedItem()+""));
-                        ps2.setString(4,lokasi);
-                        rs2=ps2.executeQuery();
-                        if(rs2.next()){                    
-                            jumlahpasin=rs2.getDouble(1);
-                            totalpasin=rs2.getDouble(2);
-                        }
-                    } catch (Exception e) {
-                        System.out.println("Note : "+e);
-                    } finally{
-                        if(rs2!=null){
-                            rs2.close();
-                        }
-                        if(ps2!=null){
-                            ps2.close();
-                        }
-                    }
-                        
-                    ps2=koneksi.prepareStatement("select sum(utd_pengambilan_medis.jml) as jumlah, "+
-                        "sum(utd_pengambilan_medis.total) as jumpas "+
-                        " from utd_pengambilan_medis where utd_pengambilan_medis.kode_brng=? and "+
-                        " utd_pengambilan_medis.tanggal between ? and ? and utd_pengambilan_medis.kd_bangsal_dr=?");            
-                    try {
-                        ps2.setString(1,rs.getString(1));
-                        ps2.setString(2,tglopname);
-                        ps2.setString(3,Valid.SetTgl(Tgl2.getSelectedItem()+""));
-                        ps2.setString(4,lokasi);
-                        rs2=ps2.executeQuery();
-                        if(rs2.next()){                    
-                            jumlahutd=rs2.getDouble(1);
-                            totalutd=rs2.getDouble(2);
-                        }
-                    } catch (Exception e) {
-                        System.out.println("Note : "+e);
-                    } finally{
-                        if(rs2!=null){
-                            rs2.close();
-                        }
-                        if(ps2!=null){
-                            ps2.close();
-                        }
-                    }
-
-                    ps2=koneksi.prepareStatement("select sum(detail_pengeluaran_obat_bhp.jumlah), sum(detail_pengeluaran_obat_bhp.total) "+
-                        " from pengeluaran_obat_bhp inner join detail_pengeluaran_obat_bhp "+
-                        " on pengeluaran_obat_bhp.no_keluar=detail_pengeluaran_obat_bhp.no_keluar "+
-                        " where detail_pengeluaran_obat_bhp.kode_brng=? and pengeluaran_obat_bhp.tanggal "+
-                        " between ? and ? and pengeluaran_obat_bhp.kd_bangsal=?");
-                    try {
-                        ps2.setString(1,rs.getString(1));
-                        ps2.setString(2,tglopname);
-                        ps2.setString(3,Valid.SetTgl(Tgl2.getSelectedItem()+""));
-                        ps2.setString(4,lokasi);
-                        rs2=ps2.executeQuery();
-                        if(rs2.next()){                    
-                            jumlahkeluar=rs2.getDouble(1);
-                            totalkeluar=rs2.getDouble(2);
-                        }
-                    } catch (Exception e) {
-                        System.out.println("Note : "+e);
-                    } finally{
-                        if(rs2!=null){
-                            rs2.close();
-                        }
-                        if(ps2!=null){
-                            ps2.close();
-                        }
-                    }                        
-
-                    ps2=koneksi.prepareStatement("select sum(resep_pulang.jml_barang), sum(resep_pulang.total) "+
-                        " from resep_pulang where resep_pulang.kode_brng=? and "+
-                        " resep_pulang.tanggal between ? and ? and resep_pulang.kd_bangsal=?");
-                    try {
-                        ps2.setString(1,rs.getString(1));
-                        ps2.setString(2,tglopname);
-                        ps2.setString(3,Valid.SetTgl(Tgl2.getSelectedItem()+""));
-                        ps2.setString(4,lokasi);
-                        rs2=ps2.executeQuery();
-                        if(rs2.next()){                    
-                            jumlahrespulang=rs2.getDouble(1);
-                            totalrespulang=rs2.getDouble(2);
-                        }
-                    } catch (Exception e) {
-                        System.out.println("Notifikas Resep Pulang : "+e);
-                    } finally{
-                        if(rs2!=null){
-                            rs2.close();
-                        }
-                        if(ps2!=null){
-                            ps2.close();
-                        }
-                    }
+//                                if((jumlahbeli>0)||(jumlahpesan>0)||(jumlahjual>0)||(jumlahpasin>0)||(jumlahpiutang>0)||(jumlahhibah>0)||(jumlahmutasimasuk>0)||(jumlahmutasikeluar>0)||
+//                                    (jumlahutd>0)||(jumlahkeluar>0)||(jumlahretbeli>0)||(jumlahretjual>0)||(jumlahretpiut>0)||(stokawal>0)||(stokakhir>0)||(jumlahrespulang>0)){
+//                                    tabMode.addRow(new String[]{
+//                                        rs.getString("kode_brng"),rs2.getString("no_batch"),rs2.getString("no_faktur"),rs.getString("nama_brng"),rs.getString("satuan"),
+//                                        tglopname,Valid.SetAngka(stokawal),Valid.SetAngka(totalstokawal),Valid.SetAngka(jumlahbeli),Valid.SetAngka(totalbeli),
+//                                        Valid.SetAngka(jumlahpesan),Valid.SetAngka(totalpesan),Valid.SetAngka(jumlahjual),Valid.SetAngka(totaljual),
+//                                        Valid.SetAngka(jumlahpasin),Valid.SetAngka(totalpasin),Valid.SetAngka(jumlahpiutang),Valid.SetAngka(totalpiutang),
+//                                        Valid.SetAngka(jumlahretbeli),Valid.SetAngka(totalretbeli),Valid.SetAngka(jumlahretjual),Valid.SetAngka(totalretjual),
+//                                        Valid.SetAngka(jumlahretpiut),Valid.SetAngka(totalretpiut),Valid.SetAngka(jumlahutd),Valid.SetAngka(totalutd),
+//                                        Valid.SetAngka(jumlahkeluar),Valid.SetAngka(totalkeluar),Valid.SetAngka(jumlahrespulang),Valid.SetAngka(totalrespulang),
+//                                        Valid.SetAngka(jumlahmutasimasuk),Valid.SetAngka(totalmutasimasuk),Valid.SetAngka(jumlahmutasikeluar),Valid.SetAngka(totalmutasikeluar),
+//                                        Valid.SetAngka(jumlahhibah),Valid.SetAngka(totalhibah),Valid.SetAngka(stokakhir),Valid.SetAngka(totalstokakhir)
+//                                    });
+//                                    ttltotaljual=ttltotaljual+totaljual;
+//                                    ttltotalbeli=ttltotalbeli+totalbeli;
+//                                    ttltotalpesan=ttltotalpesan+totalpesan;
+//                                    ttltotalpiutang=ttltotalpiutang+totalpiutang;
+//                                    ttltotalutd=ttltotalutd+totalutd;
+//                                    ttltotalkeluar=ttltotalkeluar+totalkeluar;
+//                                    ttltotalmutasikeluar=ttltotalmutasikeluar+totalmutasikeluar;
+//                                    ttltotalmutasimasuk=ttltotalmutasimasuk+totalmutasimasuk;
+//                                    ttltotalretbeli=ttltotalretbeli+totalretbeli;
+//                                    ttltotalretjual=ttltotalretjual+totalretjual;
+//                                    ttltotalretpiut=ttltotalretpiut+totalretpiut;
+//                                    ttltotalpasin=ttltotalpasin+totalpasin;
+//                                    ttltotalrespulang=ttltotalrespulang+totalrespulang;
+//                                    ttltotalhibah=ttltotalhibah+totalhibah;
+//                                    ttltotalstokawal=ttltotalstokawal+totalstokawal;
+//                                    ttltotalstokakhir=ttltotalstokakhir+totalstokakhir;
+//                                }
+                                    
+                                    
                     
-                    ps2=koneksi.prepareStatement("select sum(mutasibarang.jml), sum(mutasibarang.jml*mutasibarang.harga) "+
-                        " from mutasibarang where mutasibarang.kode_brng=? and mutasibarang.tanggal between ? and ? and mutasibarang.kd_bangsalke=?");
-                    try {
-                        ps2.setString(1,rs.getString(1));
-                        ps2.setString(2,tglopname+" 00:00:00");
-                        ps2.setString(3,Valid.SetTgl(Tgl2.getSelectedItem()+"")+" 23:59:59");
-                        ps2.setString(4,lokasi);
-                        rs2=ps2.executeQuery();
-                        if(rs2.next()){                    
-                            jumlahmutasimasuk=rs2.getDouble(1);
-                            totalmutasimasuk=rs2.getDouble(2);
-                        }
-                    } catch (Exception e) {
-                        System.out.println("Notifikas Mutasi Masuk : "+e);
-                    } finally{
-                        if(rs2!=null){
-                            rs2.close();
-                        }
-                        if(ps2!=null){
-                            ps2.close();
-                        }
-                    }
-                    
-                    ps2=koneksi.prepareStatement("select sum(mutasibarang.jml), sum(mutasibarang.jml*mutasibarang.harga) "+
-                        " from mutasibarang where mutasibarang.kode_brng=? and mutasibarang.tanggal between ? and ? and mutasibarang.kd_bangsaldari=?");
-                    try {
-                        ps2.setString(1,rs.getString(1));
-                        ps2.setString(2,tglopname+" 00:00:00");
-                        ps2.setString(3,Valid.SetTgl(Tgl2.getSelectedItem()+"")+" 23:59:59");
-                        ps2.setString(4,lokasi);
-                        rs2=ps2.executeQuery();
-                        if(rs2.next()){                    
-                            jumlahmutasikeluar=rs2.getDouble(1);
-                            totalmutasikeluar=rs2.getDouble(2);
-                        }
-                    } catch (Exception e) {
-                        System.out.println("Notifikas Mutasi Keluar : "+e);
-                    } finally{
-                        if(rs2!=null){
-                            rs2.close();
-                        }
-                        if(ps2!=null){
-                            ps2.close();
+                                if((jumlahbeli>0)||(jumlahpesan>0)||(jumlahjual>0)||(jumlahpasin>0)||(jumlahpiutang>0)||(jumlahhibah>0)||(jumlahmutasimasuk>0)||(jumlahmutasikeluar>0)||
+                                    (jumlahutd>0)||(jumlahkeluar>0)||(jumlahretbeli>0)||(jumlahretjual>0)||(jumlahretpiut>0)||(stokawal>0)||(stokakhir>0)||(jumlahrespulang>0)){
+                                    tabMode.addRow(new String[]{
+                                        rs.getString("kode_brng"),rs2.getString("no_batch"),rs2.getString("no_faktur"),rs.getString("nama_brng"),rs.getString("satuan"),tglopname,Valid.SetAngka(stokawal),
+                                        Valid.SetAngka(jumlahbeli+jumlahpesan+jumlahretjual+jumlahmutasimasuk+jumlahhibah),
+                                        Valid.SetAngka(jumlahjual+jumlahpasin+jumlahpiutang+jumlahretbeli+jumlahretpiut+jumlahutd+jumlahkeluar+jumlahrespulang+jumlahmutasikeluar),
+                                        Valid.SetAngka(stokakhir),Valid.SetAngka(totalstokakhir)
+                                    });
+                                    ttltotaljual=ttltotaljual+totaljual;
+                                    ttltotalbeli=ttltotalbeli+totalbeli;
+                                    ttltotalpesan=ttltotalpesan+totalpesan;
+                                    ttltotalpiutang=ttltotalpiutang+totalpiutang;
+                                    ttltotalutd=ttltotalutd+totalutd;
+                                    ttltotalkeluar=ttltotalkeluar+totalkeluar;
+                                    ttltotalmutasikeluar=ttltotalmutasikeluar+totalmutasikeluar;
+                                    ttltotalmutasimasuk=ttltotalmutasimasuk+totalmutasimasuk;
+                                    ttltotalretbeli=ttltotalretbeli+totalretbeli;
+                                    ttltotalretjual=ttltotalretjual+totalretjual;
+                                    ttltotalretpiut=ttltotalretpiut+totalretpiut;
+                                    ttltotalpasin=ttltotalpasin+totalpasin;
+                                    ttltotalrespulang=ttltotalrespulang+totalrespulang;
+                                    ttltotalhibah=ttltotalhibah+totalhibah;
+                                    ttltotalstokawal=ttltotalstokawal+totalstokawal;
+                                    ttltotalstokakhir=ttltotalstokakhir+totalstokakhir;
+                                }
+                            }
+                        } catch (Exception e) {
+                            System.out.println("Note : "+e);
+                        } finally{
+                            if(rs2!=null){
+                                rs2.close();
+                            }
+                            if(ps2!=null){
+                                ps2.close();
+                            }
                         }
                     }
-                    
-                    //hibah
-                    ps2=koneksi.prepareStatement("select sum(detailhibah_obat_bhp.jumlah2), sum(detailhibah_obat_bhp.subtotaldiakui) "+
-                        " from hibah_obat_bhp inner join detailhibah_obat_bhp "+
-                        " on hibah_obat_bhp.no_hibah=detailhibah_obat_bhp.no_hibah "+
-                        " where detailhibah_obat_bhp.kode_brng=? and hibah_obat_bhp.tgl_hibah "+
-                        " between ? and ? and hibah_obat_bhp.kd_bangsal=?");
-                    try {
-                        ps2.setString(1,rs.getString(1));
-                        ps2.setString(2,Valid.SetTgl(Tgl1.getSelectedItem()+""));
-                        ps2.setString(3,Valid.SetTgl(Tgl2.getSelectedItem()+""));
-                        ps2.setString(4,lokasi);
-                        rs2=ps2.executeQuery();
-                        if(rs2.next()){                    
-                            jumlahhibah=rs2.getDouble(1);
-                            totalhibah=rs2.getDouble(2);
-                        }
-                    } catch (Exception e) {
-                        System.out.println("Note : "+e);
-                    } finally{
-                        if(rs2!=null){
-                            rs2.close();
-                        }
-                        if(ps2!=null){
-                            ps2.close();
-                        }
+                } catch (Exception e) {
+                    System.out.println("Note : "+e);
+                } finally{
+                    if(rs!=null){
+                        rs.close();
                     }
-                    
-                    ps2=koneksi.prepareStatement("select sum(opname.real),(opname.real*opname.h_beli) from opname where opname.kode_brng=? and opname.tanggal=? and opname.kd_bangsal=?");
-                    try {
-                        ps2.setString(1,rs.getString(1));
-                        ps2.setString(2,tglopname);
-                        ps2.setString(3,lokasi);
-                        rs2=ps2.executeQuery();
-                        if(rs2.next()){
-                            stokawal=rs2.getDouble(1);
-                            totalstokawal=rs2.getDouble(2);
-                        }
-                    } catch (Exception e) {
-                        System.out.println("Note : "+e);
-                    } finally{
-                        if(rs2!=null){
-                            rs2.close();
-                        }
-                        if(ps2!=null){
-                            ps2.close();
-                        }
-                    } 
-                    
-                    ps2=koneksi.prepareStatement("select count(opname.real) from opname where opname.kode_brng=? and opname.tanggal=? and opname.kd_bangsal=?");
-                    try {
-                        ps2.setString(1,rs.getString(1));
-                        ps2.setString(2,tglopname);
-                        ps2.setString(3,lokasi);
-                        rs2=ps2.executeQuery();
-                        if(rs2.next()){
-                            rowstokawal=rs2.getDouble(1);
-                        }
-                    } catch (Exception e) {
-                        System.out.println("Note : "+e);
-                    } finally{
-                        if(rs2!=null){
-                            rs2.close();
-                        }
-                        if(ps2!=null){
-                            ps2.close();
-                        }
-                    } 
-
-                    if((jumlahbeli>0)||(jumlahpesan>0)||(jumlahjual>0)||(jumlahpasin>0)||(jumlahpiutang>0)||(jumlahhibah>0)||(jumlahmutasimasuk>0)||(jumlahmutasikeluar>0)||
-                            (jumlahutd>0)||(jumlahkeluar>0)||(jumlahretbeli>0)||(jumlahretjual>0)||(jumlahretpiut>0)||(stok>0)||(jumlahrespulang>0)){
-                        if(rowstokawal<=0){
-                            stokawal=stok-jumlahbeli-jumlahpesan-jumlahmutasimasuk+jumlahmutasikeluar+jumlahjual+jumlahpasin+jumlahpiutang-jumlahhibah+jumlahretbeli-jumlahretjual-jumlahretpiut+jumlahutd+jumlahkeluar+jumlahrespulang;
-                            stokakhir=stok;
-                            totalstokawal=totalstok-totalbeli-totalpesan-totalmutasimasuk+totalmutasikeluar+totaljual+totalpasin+totalpiutang-totalhibah+totalretbeli-totalretjual-totalretpiut+totalutd+totalkeluar+totalrespulang;
-                            totalstokakhir=totalstok;
-                        }else{
-                            stokakhir=stokawal+jumlahbeli+jumlahpesan+jumlahmutasimasuk-jumlahmutasikeluar-jumlahjual-jumlahpasin-jumlahpiutang+jumlahhibah-jumlahretbeli+jumlahretjual+jumlahretpiut-jumlahutd-jumlahkeluar-jumlahrespulang;
-                            totalstokakhir=stokakhir*harga;
-                        }
-                        int no=1;
-                        tabMode.addRow(new Object[]{
-                            rs.getString("kode_brng"),rs.getString("nama_brng"),rs.getString("satuan"),rs.getString("kategori"),Valid.SetAngka(rs.getDouble("hargadasar")),Valid.SetAngka(stokawal),
-                            Valid.SetAngka(jumlahbeli+jumlahpesan+jumlahmutasimasuk+jumlahretjual+jumlahretpiut+jumlahhibah),
-                            Valid.SetAngka(jumlahjual+jumlahpasin+jumlahrespulang+jumlahmutasikeluar+jumlahutd+jumlahkeluar+jumlahpiutang+jumlahretbeli),
-                            Valid.SetAngka(stokakhir),Valid.SetAngka(stokakhir*rs.getDouble("hargadasar"))
-//                                ,Valid.SetAngka(totalstokakhir)
-                        }); 
-//                        tabMode.addRow(new Object[]{
-//                            rs.getString(1),rs.getString(2),rs.getString(3),tglopname,Valid.SetAngka(stokawal),Valid.SetAngka(totalstokawal),
-//                            Valid.SetAngka(jumlahbeli),Valid.SetAngka(totalbeli),Valid.SetAngka(jumlahpesan),Valid.SetAngka(totalpesan),
-//                            Valid.SetAngka(jumlahjual),Valid.SetAngka(totaljual),Valid.SetAngka(jumlahpasin),Valid.SetAngka(totalpasin),
-//                            Valid.SetAngka(jumlahpiutang),Valid.SetAngka(totalpiutang),Valid.SetAngka(jumlahretbeli),Valid.SetAngka(totalretbeli),
-//                            Valid.SetAngka(jumlahretjual),Valid.SetAngka(totalretjual),Valid.SetAngka(jumlahretpiut),Valid.SetAngka(totalretpiut),
-//                            Valid.SetAngka(jumlahutd),Valid.SetAngka(totalutd),Valid.SetAngka(jumlahkeluar),Valid.SetAngka(totalkeluar),
-//                            Valid.SetAngka(jumlahrespulang),Valid.SetAngka(totalrespulang),Valid.SetAngka(jumlahmutasimasuk),Valid.SetAngka(totalmutasimasuk),
-//                            Valid.SetAngka(jumlahmutasikeluar),Valid.SetAngka(totalmutasikeluar),Valid.SetAngka(jumlahhibah),Valid.SetAngka(totalhibah),
-//                            Valid.SetAngka(stokakhir),Valid.SetAngka(totalstokakhir)
-//                        }); 
-                        ttltotaljual=ttltotaljual+totaljual;
-                        ttltotalbeli=ttltotalbeli+totalbeli;
-                        ttltotalpesan=ttltotalpesan+totalpesan;
-                        ttltotalpiutang=ttltotalpiutang+totalpiutang;
-                        ttltotalutd=ttltotalutd+totalutd;
-                        ttltotalkeluar=ttltotalkeluar+totalkeluar;
-                        ttltotalmutasikeluar=ttltotalmutasikeluar+totalmutasikeluar;
-                        ttltotalmutasimasuk=ttltotalmutasimasuk+totalmutasimasuk;
-                        ttltotalretbeli=ttltotalretbeli+totalretbeli;
-                        ttltotalretjual=ttltotalretjual+totalretjual;
-                        ttltotalretpiut=ttltotalretpiut+totalretpiut;
-                        ttltotalpasin=ttltotalpasin+totalpasin;
-                        ttltotalrespulang=ttltotalrespulang+totalrespulang;
-                        ttltotalhibah=ttltotalhibah+totalhibah;
-                        ttltotalstok=ttltotalstok+totalstok;
-                        ttltotalstokawal=ttltotalstokawal+totalstokawal;
-                        ttltotalstokakhir=ttltotalstokakhir+totalstokakhir;
-                        no++;
+                    if(ps!=null){
+                        ps.close();
                     }
-                }   
-            } catch (Exception e) {
-                System.out.println("Note : "+e);
-            } finally{
-                if(rs!=null){
-                    rs.close();
                 }
-                if(ps!=null){
-                    ps.close();
-                }
+//                tabMode.addRow(new Object[]{
+//                    "<>>","Total :","","","","","",Valid.SetAngka(ttltotalstokawal),"",Valid.SetAngka(ttltotalbeli),"",Valid.SetAngka(ttltotalpesan),"",Valid.SetAngka(ttltotaljual),
+//                    "",Valid.SetAngka(ttltotalpasin),"",Valid.SetAngka(ttltotalpiutang),"",Valid.SetAngka(ttltotalretbeli),"",Valid.SetAngka(ttltotalretjual),
+//                    "",Valid.SetAngka(ttltotalretpiut),"",Valid.SetAngka(ttltotalutd),"",Valid.SetAngka(ttltotalkeluar),"",Valid.SetAngka(ttltotalrespulang),
+//                    "",Valid.SetAngka(ttltotalmutasimasuk),"",Valid.SetAngka(ttltotalmutasikeluar),"",Valid.SetAngka(ttltotalhibah),"",Valid.SetAngka(ttltotalstokakhir)
+//                }); 
+            }catch(Exception e){
+                System.out.println("Notifikasi : "+e);
             }
-//            tabMode.addRow(new Object[]{
-//                "<>>","Total :","","","",Valid.SetAngka(ttltotalstokawal),"",Valid.SetAngka(ttltotalbeli),"",Valid.SetAngka(ttltotalpesan),"",Valid.SetAngka(ttltotaljual),
-//                "",Valid.SetAngka(ttltotalpasin),"",Valid.SetAngka(ttltotalpiutang),"",Valid.SetAngka(ttltotalretbeli),"",Valid.SetAngka(ttltotalretjual),
-//                "",Valid.SetAngka(ttltotalretpiut),"",Valid.SetAngka(ttltotalutd),"",Valid.SetAngka(ttltotalkeluar),"",Valid.SetAngka(ttltotalrespulang),
-//                "",Valid.SetAngka(ttltotalmutasimasuk),"",Valid.SetAngka(ttltotalmutasikeluar),"",Valid.SetAngka(ttltotalhibah),"",Valid.SetAngka(ttltotalstokakhir)
-//            }); 
-        }catch(SQLException e){
-            System.out.println("Notifikasi : "+e);
+            this.setCursor(Cursor.getDefaultCursor());
         }
-        this.setCursor(Cursor.getDefaultCursor());
     }
     
     public void isCek(){
-         BtnPrint.setEnabled(akses.getsirkulasi_obat5());
+         BtnPrint.setEnabled(akses.getsirkulasi_obat6());
     }
     
 }
